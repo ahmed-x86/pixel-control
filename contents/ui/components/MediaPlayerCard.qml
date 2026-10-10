@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
-import org.kde.plasma.components as PlasmaComponents
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.private.mpris as Mpris
 
@@ -9,9 +8,9 @@ Item {
     id: root
 
     implicitWidth: 372
-    implicitHeight: 140
+    implicitHeight: 148
 
-    readonly property real cornerRadius: 28
+    readonly property real cornerRadius: 32
 
     Mpris.Mpris2Model { id: mpris2Model }
 
@@ -24,10 +23,8 @@ Item {
     readonly property bool isPlaying: hasPlayer && player.playbackStatus === Mpris.PlaybackStatus.Playing
     readonly property real progress: hasPlayer && player.length > 0
                                      ? Math.max(0, Math.min(1, player.position / player.length)) : 0
-    // White over album art, theme text colour otherwise.
     readonly property color fg: hasArt ? "white" : Kirigami.Theme.textColor
 
-    // MPRIS does not push position updates; poll while playing.
     Timer {
         interval: 1000
         repeat: true
@@ -38,11 +35,10 @@ Item {
         }
     }
 
-    // --- Background (rounded, with real corner clipping) -------------------
     Rectangle {
         anchors.fill: parent
         radius: root.cornerRadius
-        color: Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.12)
+        color: Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.14)
     }
 
     Image {
@@ -76,7 +72,6 @@ Item {
         visible: root.hasArt
     }
 
-    // --- Content ----------------------------------------------------------
     RowLayout {
         anchors.fill: parent
         spacing: 0
@@ -84,23 +79,27 @@ Item {
         ColumnLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.margins: 16
+            Layout.leftMargin: 22
+            Layout.topMargin: 20
+            Layout.bottomMargin: 20
+            Layout.rightMargin: 8
             spacing: 2
 
             Item { Layout.fillHeight: true }
 
-            PlasmaComponents.Label {
+            PixelLabel {
                 Layout.fillWidth: true
                 text: root.trackTitle
                 font.pixelSize: 18
-                font.weight: Font.DemiBold
+                font.bold: true
                 color: root.fg
                 elide: Text.ElideRight
             }
-            PlasmaComponents.Label {
+            PixelLabel {
                 Layout.fillWidth: true
                 text: root.artistName
                 font.pixelSize: 14
+                font.weight: Font.Medium
                 color: root.fg
                 opacity: 0.8
                 elide: Text.ElideRight
@@ -150,12 +149,11 @@ Item {
             }
         }
 
-        // Output / play panel: inset + rounded so it never pokes past the card corners.
         Rectangle {
-            Layout.preferredWidth: 112
+            Layout.preferredWidth: 116
             Layout.fillHeight: true
-            Layout.margins: 8
-            radius: root.cornerRadius - 8
+            Layout.margins: 10
+            radius: root.cornerRadius - 10
             color: Qt.rgba(root.fg.r, root.fg.g, root.fg.b, 0.12)
 
             ColumnLayout {
@@ -167,9 +165,9 @@ Item {
 
                 Rectangle {
                     Layout.alignment: Qt.AlignHCenter
-                    Layout.preferredWidth: 88
-                    Layout.preferredHeight: 24
-                    radius: 12
+                    Layout.preferredWidth: 92
+                    Layout.preferredHeight: 26
+                    radius: 13
                     color: Kirigami.Theme.highlightColor
 
                     RowLayout {
@@ -180,9 +178,10 @@ Item {
                             size: 12
                             color: Kirigami.Theme.highlightedTextColor
                         }
-                        PlasmaComponents.Label {
+                        PixelLabel {
                             text: i18n("This device")
                             font.pixelSize: 10
+                            font.weight: Font.Medium
                             color: Kirigami.Theme.highlightedTextColor
                         }
                     }
