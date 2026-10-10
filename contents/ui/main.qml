@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
-import org.kde.plasma.components as PlasmaComponents
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.networkmanagement as PlasmaNM
 import org.kde.bluezqt as BluezQt
@@ -15,9 +14,6 @@ PlasmoidItem {
     Plasmoid.icon: "view-grid"
     toolTipMainText: i18n("Pixel Control")
 
-    // No forced preferredRepresentation any more: Plasma shows the full view on
-    // the desktop / in plasmawindowed, and the compact icon below inside a panel.
-
     readonly property bool inPanel: Plasmoid.formFactor === PlasmaCore.Types.Horizontal
                                     || Plasmoid.formFactor === PlasmaCore.Types.Vertical
 
@@ -25,9 +21,8 @@ PlasmoidItem {
     PlasmaNM.NetworkStatus { id: networkStatus }
     PlasmaNM.Handler { id: networkHandler }
     PlasmaNM.EnabledConnections { id: enabledConnections }
+    readonly property var nmEnabled: enabledConnections
 
-    // Battery + power profiles. Isolated behind a Loader: if its backend ever
-    // fails to load, only those two features go away.
     Loader {
         id: power
         source: "components/PowerBackend.qml"
@@ -41,6 +36,9 @@ PlasmoidItem {
 
     readonly property bool wifiOn: enabledConnections.wirelessEnabled
     readonly property bool bluetoothOn: BluezQt.Manager.bluetoothOperational
+
+    // Which page is showing: false = quick settings grid, true = Wi-Fi sub-panel.
+    property bool showWifiPanel: false
 
     readonly property string wifiSubtitle: {
         const active = networkStatus.activeConnections;
@@ -60,10 +58,6 @@ PlasmoidItem {
         return i18n("On");
     }
 
-    function toggleWifi() {
-        networkHandler.enableWireless(!enabledConnections.wirelessEnabled);
-    }
-
     function toggleBluetooth() {
         const enable = !BluezQt.Manager.bluetoothOperational;
         BluezQt.Manager.bluetoothBlocked = !enable;
@@ -72,20 +66,18 @@ PlasmoidItem {
         });
     }
 
-    // Placeholder tiles (visual toggle only). The first four fill row 1;
-    // the last two sit beside the Power Mode pill in row 2.
     readonly property var quickTiles: [
-        { icon: "notifications-disabled", label: i18n("Do Not Disturb") },
-        { icon: "redshift-status-on",     label: i18n("Night Light") },
-        { icon: "network-flightmode-on",  label: i18n("Airplane mode") },
-        { icon: "object-rotate-right",    label: i18n("Auto-rotate") },
-        { icon: "media-record",           label: i18n("Screen record") },
-        { icon: "document-edit",          label: i18n("Edit tiles") }
+        { icon: "notifications-disabled-symbolic", label: i18n("Do Not Disturb") },
+        { icon: "redshift-status-on",              label: i18n("Night Light") },
+        { icon: "network-flightmode-on",           label: i18n("Airplane mode") },
+        { icon: "object-rotate-right",             label: i18n("Auto-rotate") },
+        { icon: "media-record",                    label: i18n("Screen record") },
+        { icon: "document-edit",                   label: i18n("Edit tiles") }
     ]
 
-    // ---- Panel icon --------------------------------------------------------
-    // (PlasmaCore.IconItem was removed in Plasma 6; Kirigami.Icon replaces it,
-    //  and `plasmoid.expanded` is now `root.expanded` on the PlasmoidItem.)
+    // Reset to the grid whenever the popup closes.
+    onExpandedChanged: if (!expanded) showWifiPanel = false
+
     compactRepresentation: Component {
         MouseArea {
             id: compact
@@ -107,7 +99,6 @@ PlasmoidItem {
         }
     }
 
-    // ---- Main view ---------------------------------------------------------
     fullRepresentation: Component {
         Item {
             id: panel
@@ -124,21 +115,31 @@ PlasmoidItem {
 
             Rectangle {
                 anchors.fill: parent
-                radius: 36
-                // Inside a panel popup Plasma already draws its own frame.
+                radius: 32
                 color: root.inPanel ? "transparent"
                                     : Qt.rgba(Kirigami.Theme.backgroundColor.r,
                                               Kirigami.Theme.backgroundColor.g,
-                                              Kirigami.Theme.backgroundColor.b, 0.88)
+                                              Kirigami.Theme.backgroundColor.b, 0.92)
                 border.width: root.inPanel ? 0 : 1
                 border.color: Qt.rgba(Kirigami.Theme.textColor.r,
                                       Kirigami.Theme.textColor.g,
                                       Kirigami.Theme.textColor.b, 0.12)
 
+                // ================= Page 1: quick settings =================
                 ColumnLayout {
+                    id: mainPage
                     anchors.fill: parent
                     anchors.margins: 24
                     spacing: 16
+
+                    opacity: root.showWifiPanel ? 0 : 1
+                    scale: root.showWifiPanel ? 0.96 : 1
+                    transform: Translate { x: root.showWifiPanel ? -40 : 0
+                        Behavior on x { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } } }
+                    visible: opacity > 0
+                    enabled: !root.showWifiPanel
+                    Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+                    Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 
                     HeaderClock {
                         Layout.fillWidth: true
@@ -166,7 +167,8 @@ PlasmoidItem {
                             subtitle: root.wifiSubtitle
                             iconName: "network-wireless-symbolic"
                             isActive: root.wifiOn
-                            onClicked: root.toggleWifi()
+                            showChevron: true
+                            onClicked: root.showWifiPanel = true
                         }
 
                         PillButton {
@@ -188,7 +190,6 @@ PlasmoidItem {
                         columnSpacing: 16
                         uniformCellWidths: true
 
-                        // Row 1
                         Repeater {
                             model: root.quickTiles.slice(0, 4)
                             GridButton {
@@ -199,7 +200,6 @@ PlasmoidItem {
                             }
                         }
 
-                        // Row 2: functional Power Mode (spans two columns) + two tiles
                         PillButton {
                             Layout.columnSpan: 2
                             Layout.fillWidth: true
@@ -207,7 +207,6 @@ PlasmoidItem {
                             title: i18n("Power Mode")
                             subtitle: root.profileAvailable ? power.item.profileLabel : i18n("Unavailable")
                             iconName: power.item ? power.item.profileIcon : "battery-profile-powersave"
-                            // Highlighted whenever we're off the default "Balanced" profile.
                             isActive: root.profileAvailable && root.profile !== "balanced"
                             enabled: root.profileAvailable && !root.profileBusy
                             onClicked: power.item.cycleProfile()
@@ -228,25 +227,25 @@ PlasmoidItem {
 
                     MediaPlayerCard {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 140
+                        Layout.preferredHeight: 148
                     }
 
                     RowLayout {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 48
+                        Layout.preferredHeight: 52
                         spacing: 12
 
                         Rectangle {
                             Layout.fillWidth: true
-                            Layout.preferredHeight: 48
-                            radius: 24
+                            Layout.preferredHeight: 52
+                            radius: 26
                             color: Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor,
-                                                                     Kirigami.Theme.textColor, 0.12)
+                                                                     Kirigami.Theme.textColor, 0.14)
 
                             RowLayout {
                                 anchors.fill: parent
-                                anchors.leftMargin: 16
-                                anchors.rightMargin: 16
+                                anchors.leftMargin: 20
+                                anchors.rightMargin: 20
                                 spacing: 12
 
                                 PixelIcon {
@@ -254,21 +253,24 @@ PlasmoidItem {
                                     size: 20
                                     color: Kirigami.Theme.textColor
                                 }
-                                PlasmaComponents.Label {
+                                PixelLabel {
                                     Layout.fillWidth: true
                                     text: i18n("Pixel Control")
+                                    font.weight: Font.Medium
                                     elide: Text.ElideRight
                                 }
                             }
                         }
 
                         CircleButton {
+                            size: 52
                             iconName: "settings-configure"
                             toolTip: i18n("Settings")
                             // TODO: open System Settings
                         }
 
                         CircleButton {
+                            size: 52
                             iconName: "system-shutdown"
                             toolTip: i18n("Power")
                             color: Kirigami.Theme.highlightColor
@@ -276,6 +278,27 @@ PlasmoidItem {
                             // TODO: session management / shutdown dialog
                         }
                     }
+                }
+
+                // ================= Page 2: Wi-Fi sub-panel =================
+                WifiPanel {
+                    id: wifiPage
+                    anchors.fill: parent
+                    anchors.margins: 24
+
+                    handler: networkHandler
+                    enabledConnections: root.nmEnabled
+
+                    opacity: root.showWifiPanel ? 1 : 0
+                    scale: root.showWifiPanel ? 1 : 0.96
+                    transform: Translate { x: root.showWifiPanel ? 0 : 40
+                        Behavior on x { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } } }
+                    visible: opacity > 0
+                    enabled: root.showWifiPanel
+                    Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+                    Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+
+                    onBack: root.showWifiPanel = false
                 }
             }
         }
