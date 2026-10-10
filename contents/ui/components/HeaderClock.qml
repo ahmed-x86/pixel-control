@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import org.kde.plasma.components as PlasmaComponents
 import org.kde.kirigami as Kirigami
 
 Item {
@@ -15,7 +14,6 @@ Item {
 
     property date now: new Date()
 
-    // Breeze ships battery-000 ... battery-100 (+ "-charging") in steps of 10.
     readonly property string batteryIcon: {
         const step = Math.max(0, Math.min(100, Math.round(batteryPercent / 10) * 10));
         return "battery-" + String(step).padStart(3, "0") + (batteryCharging ? "-charging" : "");
@@ -40,15 +38,16 @@ Item {
             Layout.alignment: Qt.AlignTop | Qt.AlignLeft
             spacing: 0
 
-            PlasmaComponents.Label {
+            PixelLabel {
                 text: Qt.formatTime(root.now, Qt.locale().timeFormat(Locale.ShortFormat))
-                font.pixelSize: 52
-                font.weight: Font.Light
+                font.pixelSize: 56
+                font.weight: Font.Normal
                 color: Kirigami.Theme.textColor
             }
-            PlasmaComponents.Label {
+            PixelLabel {
                 text: Qt.formatDate(root.now, "dddd, d MMMM")
                 font.pixelSize: 16
+                font.weight: Font.Medium
                 color: Kirigami.Theme.textColor
                 opacity: 0.7
             }
@@ -74,7 +73,6 @@ Item {
                 visible: root.bluetoothOn
             }
 
-            // Battery: icon (with charging bolt variant) + percentage.
             RowLayout {
                 spacing: 4
                 visible: root.batteryPresent
@@ -87,7 +85,7 @@ Item {
                     size: 22
                     color: Kirigami.Theme.textColor
                 }
-                PlasmaComponents.Label {
+                PixelLabel {
                     text: i18n("%1%", root.batteryPercent)
                     font.pixelSize: 14
                     font.weight: Font.Medium
