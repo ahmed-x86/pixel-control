@@ -1,8 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
-import org.kde.plasma.components as PlasmaComponents
 import org.kde.kirigami as Kirigami
 
+// Pill tile (Internet / Bluetooth / Power Mode). Press = subtle scale-down,
+// state change = animated colour. `showChevron` adds the Android-style arrow
+// that signals "tap to open a sub-panel".
 Rectangle {
     id: root
 
@@ -10,10 +12,10 @@ Rectangle {
     property string subtitle: ""
     property string iconName: ""
     property bool isActive: false
+    property bool showChevron: false
 
-    // Defaults follow the user's Plasma accent ("Material You"-style dynamic colour).
     property color activeColor: Kirigami.Theme.highlightColor
-    property color inactiveColor: Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.12)
+    property color inactiveColor: Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.14)
     property color activeTextColor: Kirigami.Theme.highlightedTextColor
     property color inactiveTextColor: Kirigami.Theme.textColor
     readonly property color contentColor: isActive ? activeTextColor : inactiveTextColor
@@ -22,10 +24,13 @@ Rectangle {
 
     implicitWidth: 160
     implicitHeight: 72
-    radius: height / 2
+    radius: Math.max(28, height / 2)
     color: isActive ? activeColor : inactiveColor
     opacity: enabled ? 1 : 0.5
-    Behavior on color { ColorAnimation { duration: Kirigami.Units.shortDuration } }
+    scale: area.pressed ? 0.95 : 1.0
+
+    Behavior on color { ColorAnimation { duration: 200 } }
+    Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
 
     Accessible.role: Accessible.Button
     Accessible.name: title
@@ -36,13 +41,13 @@ Rectangle {
         radius: parent.radius
         color: root.contentColor
         opacity: area.pressed ? 0.16 : (area.containsMouse ? 0.08 : 0)
-        Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
+        Behavior on opacity { NumberAnimation { duration: 120 } }
     }
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 20
-        anchors.rightMargin: 20
+        anchors.leftMargin: 22
+        anchors.rightMargin: 18
         spacing: 12
 
         PixelIcon {
@@ -57,23 +62,32 @@ Rectangle {
             Layout.alignment: Qt.AlignVCenter
             spacing: 0
 
-            PlasmaComponents.Label {
+            PixelLabel {
                 Layout.fillWidth: true
                 text: root.title
                 font.pixelSize: 16
-                font.weight: Font.DemiBold
+                font.bold: true
                 color: root.contentColor
                 elide: Text.ElideRight
             }
-            PlasmaComponents.Label {
+            PixelLabel {
                 Layout.fillWidth: true
                 text: root.subtitle
                 font.pixelSize: 13
+                font.weight: Font.Medium
                 color: root.contentColor
                 opacity: 0.8
                 elide: Text.ElideRight
                 visible: root.subtitle.length > 0
             }
+        }
+
+        PixelIcon {
+            visible: root.showChevron
+            source: "go-next-symbolic"
+            size: 20
+            color: root.contentColor
+            Layout.alignment: Qt.AlignVCenter
         }
     }
 
