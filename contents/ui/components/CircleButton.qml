@@ -16,8 +16,12 @@ Rectangle {
     implicitWidth: size
     implicitHeight: size
     radius: width / 2
-    color: Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.12)
+    color: Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.14)
     opacity: enabled ? 1 : 0.4
+    scale: area.pressed ? 0.9 : 1.0
+
+    Behavior on color { ColorAnimation { duration: 200 } }
+    Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
 
     Accessible.role: Accessible.Button
     Accessible.name: toolTip || iconName
@@ -27,7 +31,7 @@ Rectangle {
         radius: parent.radius
         color: root.iconColor
         opacity: area.pressed ? 0.16 : (area.containsMouse ? 0.08 : 0)
-        Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
+        Behavior on opacity { NumberAnimation { duration: 120 } }
     }
 
     PixelIcon {
