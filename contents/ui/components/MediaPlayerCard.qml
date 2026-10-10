@@ -1,26 +1,44 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Effects
+import org.kde.plasma.plasmoid
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.private.mpris as Mpris
 
 Item {
     id: root
 
-    implicitWidth: 372
-    implicitHeight: 148
+    Layout.fillWidth: true
+    Layout.preferredHeight: 148
 
     readonly property real cornerRadius: 32
 
+    // --- نظام الإعدادات والظهور (Modularity) ---
+    // جلب الإعداد من main.xml (0: دائماً، 1: عند التشغيل فقط، 2: إخفاء تماماً)
+    readonly property int visibilityConfig: Plasmoid.configuration.mediaPlayerVisibility !== undefined ? Plasmoid.configuration.mediaPlayerVisibility : 0
+    
     Mpris.Mpris2Model { id: mpris2Model }
-
+    
     readonly property var player: mpris2Model.currentPlayer
     readonly property bool hasPlayer: player !== null && player !== undefined
+    readonly property bool isPlaying: hasPlayer && player.playbackStatus === Mpris.PlaybackStatus.Playing
+    
+    // يعتبر المشغل نشطاً إذا كان يعمل أو متوقفاً مؤقتاً (Paused)، ولا يعتبر نشطاً إذا كان مغلقاً (Stopped) أو فارغاً
+    readonly property bool hasActiveMedia: hasPlayer && player.playbackStatus !== Mpris.PlaybackStatus.Stopped
+
+    // التحكم الجذري في الظهور بناءً على الإعدادات وحالة التشغيل
+    visible: {
+        if (visibilityConfig === 2) return false; // إخفاء دائماً
+        if (visibilityConfig === 1) return hasActiveMedia; // إظهار عند وجود مقطع نشط فقط
+        return true; // إظهار دائماً
+    }
+
+    // --- بيانات المقطع ---
     readonly property string artUrl: hasPlayer && player.artUrl ? String(player.artUrl) : ""
     readonly property bool hasArt: artUrl !== ""
     readonly property string trackTitle: hasPlayer && player.track ? player.track : i18n("No media playing")
     readonly property string artistName: hasPlayer && player.artist ? player.artist : ""
-    readonly property bool isPlaying: hasPlayer && player.playbackStatus === Mpris.PlaybackStatus.Playing
+    
     readonly property real progress: hasPlayer && player.length > 0
                                      ? Math.max(0, Math.min(1, player.position / player.length)) : 0
     readonly property color fg: hasArt ? "white" : Kirigami.Theme.textColor
@@ -35,6 +53,7 @@ Item {
         }
     }
 
+    // --- الخلفية وصورة الألبوم ---
     Rectangle {
         anchors.fill: parent
         radius: root.cornerRadius
@@ -72,6 +91,7 @@ Item {
         visible: root.hasArt
     }
 
+    // --- الواجهة والأزرار ---
     RowLayout {
         anchors.fill: parent
         spacing: 0
@@ -111,17 +131,28 @@ Item {
                 Layout.topMargin: 8
                 spacing: 4
 
+                // زر تأخير 5 ثواني
                 CircleButton {
                     size: 32
                     iconSize: 20
                     color: "transparent"
                     iconName: Qt.resolvedUrl("../icons/media-skip-backward.svg")
                     iconColor: root.fg
-                    toolTip: i18n("Previous")
+                    toolTip: i18n("-5 Seconds")
                     enabled: root.hasPlayer
-                    onClicked: root.player.Previous()
+                    onClicked: {
+                        if (root.hasPlayer) {
+                            // أوامر MPRIS للتقديم والتأخير تعمل بالمايكرو ثانية (5 ثواني = 5 ملايين مايكرو ثانية)
+                            if (typeof root.player.Seek === "function") {
+                                root.player.Seek(-5000000);
+                            } else {
+                                root.player.position = Math.max(0, root.player.position - 5000000);
+                            }
+                        }
+                    }
                 }
 
+                // شريط التقدم الأصلي الممتاز
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 4
@@ -136,19 +167,29 @@ Item {
                     }
                 }
 
+                // زر تقديم 5 ثواني
                 CircleButton {
                     size: 32
                     iconSize: 20
                     color: "transparent"
                     iconName: Qt.resolvedUrl("../icons/media-skip-forward.svg")
                     iconColor: root.fg
-                    toolTip: i18n("Next")
+                    toolTip: i18n("+5 Seconds")
                     enabled: root.hasPlayer
-                    onClicked: root.player.Next()
+                    onClicked: {
+                        if (root.hasPlayer) {
+                            if (typeof root.player.Seek === "function") {
+                                root.player.Seek(5000000);
+                            } else {
+                                root.player.position = Math.min(root.player.length, root.player.position + 5000000);
+                            }
+                        }
+                    }
                 }
             }
         }
 
+        // --- زر الإيقاف والتشغيل الجانبي ---
         Rectangle {
             Layout.preferredWidth: 116
             Layout.fillHeight: true
