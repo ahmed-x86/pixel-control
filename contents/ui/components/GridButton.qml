@@ -3,8 +3,9 @@ import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 
-// A grid cell that stretches horizontally; the visible circle is always square
-// (min of cell width/height), so there is no width<->height binding loop.
+// Grid tile. The visible shape is always square: a circle when off, a squircle
+// when on. Inactive tiles use a solid elevated surface with full-contrast icon
+// (no more "disabled" look); active tiles use the accent colour.
 Item {
     id: root
 
@@ -28,28 +29,32 @@ Item {
         anchors.centerIn: parent
         width: Math.min(root.width, root.height)
         height: width
-        // Pixel-style shape morph: circle when off, squircle when on.
-        radius: root.isActive ? width * 0.32 : width / 2
+        radius: root.isActive ? width * 0.36 : width / 2
+        scale: area.pressed ? 0.9 : 1.0
         color: root.isActive
                ? Kirigami.Theme.highlightColor
-               : Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.12)
+               : Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.14)
 
-        Behavior on radius { NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutCubic } }
-        Behavior on color { ColorAnimation { duration: Kirigami.Units.shortDuration } }
+        Behavior on radius { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+        Behavior on color { ColorAnimation { duration: 200 } }
+        Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
 
         Rectangle {
             anchors.fill: parent
             radius: parent.radius
             color: icon.color
             opacity: area.pressed ? 0.16 : (area.containsMouse ? 0.08 : 0)
+            Behavior on opacity { NumberAnimation { duration: 120 } }
         }
 
         PixelIcon {
             id: icon
             anchors.centerIn: parent
             source: root.iconName
-            size: 24
+            size: 26
+            opacity: 1
             color: root.isActive ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
+            Behavior on color { ColorAnimation { duration: 200 } }
         }
 
         MouseArea {
