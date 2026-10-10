@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Effects
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.kirigami as Kirigami
@@ -13,9 +14,6 @@ PlasmoidItem {
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
     Plasmoid.icon: "view-grid"
     toolTipMainText: i18n("Pixel Control")
-
-    readonly property bool inPanel: Plasmoid.formFactor === PlasmaCore.Types.Horizontal
-                                    || Plasmoid.formFactor === PlasmaCore.Types.Vertical
 
     // ---- System services ---------------------------------------------------
     PlasmaNM.NetworkStatus { id: networkStatus }
@@ -66,17 +64,11 @@ PlasmoidItem {
         });
     }
 
-    readonly property var quickTiles: [
-        { icon: "notifications-disabled-symbolic", label: i18n("Do Not Disturb") },
-        { icon: "redshift-status-on",              label: i18n("Night Light") },
-        { icon: "network-flightmode-on",           label: i18n("Airplane mode") },
-        { icon: "object-rotate-right",             label: i18n("Auto-rotate") },
-        { icon: "media-record",                    label: i18n("Screen record") },
-        { icon: "document-edit",                   label: i18n("Edit tiles") }
-    ]
-
-    // Reset to the grid whenever the popup closes.
-    onExpandedChanged: if (!expanded) showWifiPanel = false
+    onExpandedChanged: function(expanded) {
+        if (!expanded) {
+            root.showWifiPanel = false;
+        }
+    }
 
     compactRepresentation: Component {
         MouseArea {
@@ -113,17 +105,35 @@ PlasmoidItem {
             Kirigami.Theme.colorSet: Kirigami.Theme.Window
             Kirigami.Theme.inherit: false
 
+            // الطبقة الرئيسية الملونة ذات الحواف الدائرية
             Rectangle {
+                id: bgRect
                 anchors.fill: parent
-                radius: 32
-                color: root.inPanel ? "transparent"
-                                    : Qt.rgba(Kirigami.Theme.backgroundColor.r,
-                                              Kirigami.Theme.backgroundColor.g,
-                                              Kirigami.Theme.backgroundColor.b, 0.92)
-                border.width: root.inPanel ? 0 : 1
-                border.color: Qt.rgba(Kirigami.Theme.textColor.r,
-                                      Kirigami.Theme.textColor.g,
-                                      Kirigami.Theme.textColor.b, 0.12)
+                
+                // إضافة هامش بسيط يمنع التداخل مع زوايا الشاشة ويصحح ظل KWin
+                anchors.margins: 1 
+                
+                radius: 36
+                
+                // إزالة الجملة الشرطية التي كانت تخفي الودجت بالكامل
+                color: Qt.rgba(Kirigami.Theme.backgroundColor.r,
+                               Kirigami.Theme.backgroundColor.g,
+                               Kirigami.Theme.backgroundColor.b, 0.95)
+                
+                // تم حذف أسطر الحدود (border) من هنا لحل مشكلة المربع الباهت
+
+                // تطبيق قص الحواف (Clipping) بطريقة مدمجة وأنظف
+                layer.enabled: true
+                layer.effect: MultiEffect {
+                    maskEnabled: true
+                    maskSource: ShaderEffectSource {
+                        sourceItem: Rectangle {
+                            width: bgRect.width
+                            height: bgRect.height
+                            radius: bgRect.radius
+                        }
+                    }
+                }
 
                 // ================= Page 1: quick settings =================
                 ColumnLayout {
@@ -165,7 +175,7 @@ PlasmoidItem {
                             Layout.preferredHeight: 72
                             title: i18n("Internet")
                             subtitle: root.wifiSubtitle
-                            iconName: "network-wireless-symbolic"
+                            iconName: Qt.resolvedUrl("icons/wifi.svg")
                             isActive: root.wifiOn
                             showChevron: true
                             onClicked: root.showWifiPanel = true
@@ -177,7 +187,7 @@ PlasmoidItem {
                             Layout.preferredHeight: 72
                             title: i18n("Bluetooth")
                             subtitle: root.bluetoothSubtitle
-                            iconName: "network-bluetooth-symbolic"
+                            iconName: Qt.resolvedUrl("icons/bluetooth.svg")
                             isActive: root.bluetoothOn
                             onClicked: root.toggleBluetooth()
                         }
@@ -190,14 +200,26 @@ PlasmoidItem {
                         columnSpacing: 16
                         uniformCellWidths: true
 
-                        Repeater {
-                            model: root.quickTiles.slice(0, 4)
-                            GridButton {
-                                required property var modelData
-                                iconName: modelData.icon
-                                label: modelData.label
-                                onClicked: isActive = !isActive
-                            }
+                        GridButton {
+                            iconName: Qt.resolvedUrl("icons/dnd.svg")
+                            label: i18n("Do Not Disturb")
+                            onClicked: isActive = !isActive
+                        }
+                        
+                        GridButton {
+                            iconName: Qt.resolvedUrl("icons/nightlight.svg")
+                            label: i18n("Night Light")
+                            onClicked: isActive = !isActive
+                        }
+                        
+                        AirplaneModeButton { 
+                            // Inherits GridButton spacing implicitly
+                        }
+                        
+                        GridButton {
+                            iconName: Qt.resolvedUrl("icons/autorotate.svg")
+                            label: i18n("Auto-rotate")
+                            onClicked: isActive = !isActive
                         }
 
                         PillButton {
@@ -206,20 +228,22 @@ PlasmoidItem {
                             Layout.preferredHeight: 72
                             title: i18n("Power Mode")
                             subtitle: root.profileAvailable ? power.item.profileLabel : i18n("Unavailable")
-                            iconName: power.item ? power.item.profileIcon : "battery-profile-powersave"
+                            iconName: Qt.resolvedUrl("icons/powermode.svg")
                             isActive: root.profileAvailable && root.profile !== "balanced"
                             enabled: root.profileAvailable && !root.profileBusy
                             onClicked: power.item.cycleProfile()
                         }
 
-                        Repeater {
-                            model: root.quickTiles.slice(4)
-                            GridButton {
-                                required property var modelData
-                                iconName: modelData.icon
-                                label: modelData.label
-                                onClicked: isActive = !isActive
-                            }
+                        GridButton {
+                            iconName: Qt.resolvedUrl("icons/record.svg")
+                            label: i18n("Screen record")
+                            onClicked: isActive = !isActive
+                        }
+                        
+                        GridButton {
+                            iconName: Qt.resolvedUrl("icons/edit.svg")
+                            label: i18n("Edit tiles")
+                            onClicked: isActive = !isActive
                         }
                     }
 
@@ -249,7 +273,7 @@ PlasmoidItem {
                                 spacing: 12
 
                                 PixelIcon {
-                                    source: "help-about-symbolic"
+                                    source: Qt.resolvedUrl("icons/info.svg")
                                     size: 20
                                     color: Kirigami.Theme.textColor
                                 }
@@ -264,18 +288,16 @@ PlasmoidItem {
 
                         CircleButton {
                             size: 52
-                            iconName: "settings-configure"
+                            iconName: Qt.resolvedUrl("icons/settings.svg")
                             toolTip: i18n("Settings")
-                            // TODO: open System Settings
                         }
 
                         CircleButton {
                             size: 52
-                            iconName: "system-shutdown"
+                            iconName: Qt.resolvedUrl("icons/power.svg")
                             toolTip: i18n("Power")
                             color: Kirigami.Theme.highlightColor
                             iconColor: Kirigami.Theme.highlightedTextColor
-                            // TODO: session management / shutdown dialog
                         }
                     }
                 }
