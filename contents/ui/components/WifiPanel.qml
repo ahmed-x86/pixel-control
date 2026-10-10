@@ -35,7 +35,7 @@ Item {
             spacing: 12
 
             CircleButton {
-                iconName: "go-previous-symbolic"
+                iconName: Qt.resolvedUrl("../icons/chevron-left.svg")
                 toolTip: i18n("Back")
                 onClicked: root.back()
             }
@@ -69,7 +69,7 @@ Item {
                 spacing: 12
 
                 PixelIcon {
-                    source: "network-wireless-symbolic"
+                    source: Qt.resolvedUrl("../icons/wifi.svg")
                     size: 24
                     color: parent.parent.fg
                 }
@@ -125,10 +125,7 @@ Item {
                     readonly property bool connected: model.ConnectionState === PlasmaNM.Enums.Activated
                     readonly property bool connecting: model.ConnectionState === PlasmaNM.Enums.Activating
                     readonly property int signal: model.Signal !== undefined ? model.Signal : 0
-                    readonly property string signalIcon: signal > 75 ? "network-wireless-signal-excellent-symbolic"
-                                                       : signal > 50 ? "network-wireless-signal-good-symbolic"
-                                                       : signal > 25 ? "network-wireless-signal-ok-symbolic"
-                                                       : "network-wireless-signal-weak-symbolic"
+                    readonly property string signalIcon: Qt.resolvedUrl("../icons/wifi.svg")
 
                     width: ListView.view.width
                     height: isWifi ? 64 : 0
@@ -181,7 +178,7 @@ Item {
                             }
                             PixelIcon {
                                 visible: row.connected
-                                source: "emblem-ok-symbolic"
+                                source: Qt.resolvedUrl("../icons/check.svg")
                                 size: 20
                                 color: Kirigami.Theme.highlightColor
                             }
@@ -221,7 +218,7 @@ Item {
             Layout.fillWidth: true
             Layout.preferredHeight: 56
             title: i18n("Done")
-            iconName: "dialog-ok-apply-symbolic"
+            iconName: Qt.resolvedUrl("../icons/check.svg")
             isActive: true
             onClicked: root.back()
         }

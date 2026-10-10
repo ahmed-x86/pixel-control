@@ -84,7 +84,7 @@ Rectangle {
 
         PixelIcon {
             visible: root.showChevron
-            source: "go-next-symbolic"
+            source: Qt.resolvedUrl("../icons/chevron-right.svg")
             size: 20
             color: root.contentColor
             Layout.alignment: Qt.AlignVCenter

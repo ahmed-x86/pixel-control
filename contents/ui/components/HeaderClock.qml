@@ -7,7 +7,6 @@ Item {
 
     property bool wifiOn: false
     property bool bluetoothOn: false
-
     property bool batteryPresent: false
     property int batteryPercent: 0
     property bool batteryCharging: false
@@ -15,11 +14,10 @@ Item {
     property date now: new Date()
 
     readonly property string batteryIcon: {
-        const step = Math.max(0, Math.min(100, Math.round(batteryPercent / 10) * 10));
-        return "battery-" + String(step).padStart(3, "0") + (batteryCharging ? "-charging" : "");
+        return Qt.resolvedUrl("../icons/" + (batteryCharging ? "battery-charging.svg" : "battery-full.svg"));
     }
 
-    implicitHeight: clockColumn.implicitHeight
+    implicitHeight: clockContainer.height
 
     Timer {
         interval: 1000
@@ -29,68 +27,71 @@ Item {
         onTriggered: root.now = new Date()
     }
 
+    // القسم الأيسر: الساعة والتاريخ
+    Item {
+        id: clockContainer
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.topMargin: -12 // دفع قسم الساعة بالكامل للأعلى
+        width: childrenRect.width
+        height: childrenRect.height
+
+        PixelLabel {
+            id: timeText
+            anchors.top: parent.top
+            text: Qt.formatTime(root.now, Qt.locale().timeFormat(Locale.ShortFormat))
+            font.pixelSize: 64
+            font.weight: Font.Normal
+            color: Kirigami.Theme.textColor
+            lineHeight: 0.8 // تقليل المساحة الفارغة داخل الخط نفسه
+        }
+        
+        PixelLabel {
+            anchors.top: timeText.bottom
+            anchors.topMargin: -8 // سحب التاريخ للأعلى ليلتصق بالساعة
+            text: Qt.formatDate(root.now, "dddd, d MMMM")
+            font.pixelSize: 15
+            font.weight: Font.Medium
+            color: Kirigami.Theme.textColor
+            opacity: 0.7
+        }
+    }
+
+    // القسم الأيمن: أيقونات الحالة
     RowLayout {
-        anchors.fill: parent
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.topMargin: 12
         spacing: 12
 
-        ColumnLayout {
-            id: clockColumn
-            Layout.alignment: Qt.AlignTop | Qt.AlignLeft
-            spacing: 0
-
-            PixelLabel {
-                text: Qt.formatTime(root.now, Qt.locale().timeFormat(Locale.ShortFormat))
-                font.pixelSize: 56
-                font.weight: Font.Normal
-                color: Kirigami.Theme.textColor
-            }
-            PixelLabel {
-                text: Qt.formatDate(root.now, "dddd, d MMMM")
-                font.pixelSize: 16
-                font.weight: Font.Medium
-                color: Kirigami.Theme.textColor
-                opacity: 0.7
-            }
+        PixelIcon {
+            source: Qt.resolvedUrl("../icons/wifi.svg")
+            size: 18
+            color: Kirigami.Theme.textColor
+            visible: root.wifiOn
+        }
+        
+        PixelIcon {
+            source: Qt.resolvedUrl("../icons/bluetooth.svg")
+            size: 18
+            color: Kirigami.Theme.textColor
+            visible: root.bluetoothOn
         }
 
-        Item { Layout.fillWidth: true }
-
         RowLayout {
-            Layout.alignment: Qt.AlignTop | Qt.AlignRight
-            Layout.topMargin: 12
-            spacing: 8
+            spacing: 6
+            visible: root.batteryPresent
 
             PixelIcon {
-                source: "network-wireless-symbolic"
+                source: root.batteryIcon
                 size: 20
                 color: Kirigami.Theme.textColor
-                visible: root.wifiOn
             }
-            PixelIcon {
-                source: "network-bluetooth-symbolic"
-                size: 20
+            PixelLabel {
+                text: i18n("%1%", root.batteryPercent)
+                font.pixelSize: 14
+                font.weight: Font.Medium
                 color: Kirigami.Theme.textColor
-                visible: root.bluetoothOn
-            }
-
-            RowLayout {
-                spacing: 4
-                visible: root.batteryPresent
-
-                Accessible.name: i18n("Battery %1%", root.batteryPercent)
-                    + (root.batteryCharging ? ", " + i18n("charging") : "")
-
-                PixelIcon {
-                    source: root.batteryIcon
-                    size: 22
-                    color: Kirigami.Theme.textColor
-                }
-                PixelLabel {
-                    text: i18n("%1%", root.batteryPercent)
-                    font.pixelSize: 14
-                    font.weight: Font.Medium
-                    color: Kirigami.Theme.textColor
-                }
             }
         }
     }

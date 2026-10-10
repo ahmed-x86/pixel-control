@@ -33,7 +33,7 @@ Item {
         scale: area.pressed ? 0.9 : 1.0
         color: root.isActive
                ? Kirigami.Theme.highlightColor
-               : Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.14)
+               : "#2C2D35"
 
         Behavior on radius { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
         Behavior on color { ColorAnimation { duration: 200 } }
@@ -53,7 +53,7 @@ Item {
             source: root.iconName
             size: 26
             opacity: 1
-            color: root.isActive ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
+            color: root.isActive ? Kirigami.Theme.highlightedTextColor : "#FFFFFF"
             Behavior on color { ColorAnimation { duration: 200 } }
         }
 

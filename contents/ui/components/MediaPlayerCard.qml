@@ -115,7 +115,7 @@ Item {
                     size: 32
                     iconSize: 20
                     color: "transparent"
-                    iconName: "media-skip-backward"
+                    iconName: Qt.resolvedUrl("../icons/media-skip-backward.svg")
                     iconColor: root.fg
                     toolTip: i18n("Previous")
                     enabled: root.hasPlayer
@@ -140,7 +140,7 @@ Item {
                     size: 32
                     iconSize: 20
                     color: "transparent"
-                    iconName: "media-skip-forward"
+                    iconName: Qt.resolvedUrl("../icons/media-skip-forward.svg")
                     iconColor: root.fg
                     toolTip: i18n("Next")
                     enabled: root.hasPlayer
@@ -174,7 +174,7 @@ Item {
                         anchors.centerIn: parent
                         spacing: 4
                         PixelIcon {
-                            source: "computer-symbolic"
+                            source: Qt.resolvedUrl("../icons/computer.svg")
                             size: 12
                             color: Kirigami.Theme.highlightedTextColor
                         }
@@ -192,7 +192,7 @@ Item {
                     size: 56
                     iconSize: 28
                     color: Kirigami.Theme.highlightColor
-                    iconName: root.isPlaying ? "media-playback-pause" : "media-playback-start"
+                    iconName: root.isPlaying ? Qt.resolvedUrl("../icons/media-playback-pause.svg") : Qt.resolvedUrl("../icons/media-playback-start.svg")
                     iconColor: Kirigami.Theme.highlightedTextColor
                     toolTip: root.isPlaying ? i18n("Pause") : i18n("Play")
                     enabled: root.hasPlayer

@@ -73,7 +73,7 @@ Item {
             anchors.left: parent.left
             anchors.leftMargin: 16
             anchors.verticalCenter: parent.verticalCenter
-            source: "brightness-high"
+            source: Qt.resolvedUrl("../icons/brightness-high.svg")
             size: 24
             color: Kirigami.Theme.highlightedTextColor
         }
