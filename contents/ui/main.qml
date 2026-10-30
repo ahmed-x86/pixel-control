@@ -35,8 +35,11 @@ PlasmoidItem {
     readonly property bool wifiOn: enabledConnections.wirelessEnabled
     readonly property bool bluetoothOn: BluezQt.Manager.bluetoothOperational
 
-    // Which page is showing: false = quick settings grid, true = Wi-Fi sub-panel.
+    // ---- Navigation States ----
     property bool showWifiPanel: false
+    property bool showAppletsPanel: false
+    // خاصية مساعدة لمعرفة ما إذا كانت أي لوحة فرعية مفتوحة
+    readonly property bool showAnyPanel: root.showWifiPanel || root.showAppletsPanel
 
     readonly property string wifiSubtitle: {
         const active = networkStatus.activeConnections;
@@ -67,6 +70,7 @@ PlasmoidItem {
     onExpandedChanged: function(expanded) {
         if (!expanded) {
             root.showWifiPanel = false;
+            root.showAppletsPanel = false;
         }
     }
 
@@ -105,24 +109,15 @@ PlasmoidItem {
             Kirigami.Theme.colorSet: Kirigami.Theme.Window
             Kirigami.Theme.inherit: false
 
-            // الطبقة الرئيسية الملونة ذات الحواف الدائرية
             Rectangle {
                 id: bgRect
                 anchors.fill: parent
-                
-                // إضافة هامش بسيط يمنع التداخل مع زوايا الشاشة ويصحح ظل KWin
                 anchors.margins: 1 
-                
                 radius: 36
-                
-                // إزالة الجملة الشرطية التي كانت تخفي الودجت بالكامل
                 color: Qt.rgba(Kirigami.Theme.backgroundColor.r,
                                Kirigami.Theme.backgroundColor.g,
                                Kirigami.Theme.backgroundColor.b, 0.95)
                 
-                // تم حذف أسطر الحدود (border) من هنا لحل مشكلة المربع الباهت
-
-                // تطبيق قص الحواف (Clipping) بطريقة مدمجة وأنظف
                 layer.enabled: true
                 layer.effect: MultiEffect {
                     maskEnabled: true
@@ -142,12 +137,12 @@ PlasmoidItem {
                     anchors.margins: 24
                     spacing: 16
 
-                    opacity: root.showWifiPanel ? 0 : 1
-                    scale: root.showWifiPanel ? 0.96 : 1
-                    transform: Translate { x: root.showWifiPanel ? -40 : 0
+                    opacity: root.showAnyPanel ? 0 : 1
+                    scale: root.showAnyPanel ? 0.96 : 1
+                    transform: Translate { x: root.showAnyPanel ? -40 : 0
                         Behavior on x { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } } }
                     visible: opacity > 0
-                    enabled: !root.showWifiPanel
+                    enabled: !root.showAnyPanel
                     Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
                     Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 
@@ -212,9 +207,7 @@ PlasmoidItem {
                             onClicked: isActive = !isActive
                         }
                         
-                        AirplaneModeButton { 
-                            // Inherits GridButton spacing implicitly
-                        }
+                        AirplaneModeButton {}
                         
                         GridButton {
                             iconName: Qt.resolvedUrl("icons/autorotate.svg")
@@ -251,7 +244,6 @@ PlasmoidItem {
 
                     MediaPlayerCard {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 148
                     }
 
                     RowLayout {
@@ -260,16 +252,21 @@ PlasmoidItem {
                         spacing: 12
 
                         Rectangle {
+                            id: trayPill
                             Layout.fillWidth: true
                             Layout.preferredHeight: 52
                             radius: 26
                             color: Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor,
                                                                      Kirigami.Theme.textColor, 0.14)
+                            
+                            opacity: trayPillArea.pressed ? 0.8 : 1
+                            scale: trayPillArea.pressed ? 0.96 : 1
+                            Behavior on scale { NumberAnimation { duration: 120 } }
 
                             RowLayout {
                                 anchors.fill: parent
                                 anchors.leftMargin: 20
-                                anchors.rightMargin: 20
+                                anchors.rightMargin: 16
                                 spacing: 12
 
                                 PixelIcon {
@@ -279,10 +276,24 @@ PlasmoidItem {
                                 }
                                 PixelLabel {
                                     Layout.fillWidth: true
-                                    text: i18n("Pixel Control")
+                                    text: i18n("System Tray")
                                     font.weight: Font.Medium
                                     elide: Text.ElideRight
                                 }
+                                PixelIcon {
+                                    source: Qt.resolvedUrl("icons/chevron-right.svg")
+                                    size: 16
+                                    color: Kirigami.Theme.textColor
+                                    opacity: 0.6
+                                }
+                            }
+                            
+                            MouseArea {
+                                id: trayPillArea
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.showAppletsPanel = true
                             }
                         }
 
@@ -321,6 +332,24 @@ PlasmoidItem {
                     Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
 
                     onBack: root.showWifiPanel = false
+                }
+
+                // ================= Page 3: Applets sub-panel =================
+                AppletsPanel {
+                    id: appletsPage
+                    anchors.fill: parent
+                    anchors.margins: 24
+
+                    opacity: root.showAppletsPanel ? 1 : 0
+                    scale: root.showAppletsPanel ? 1 : 0.96
+                    transform: Translate { x: root.showAppletsPanel ? 0 : 40
+                        Behavior on x { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } } }
+                    visible: opacity > 0
+                    enabled: root.showAppletsPanel
+                    Behavior on opacity { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+                    Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+
+                    onBack: root.showAppletsPanel = false
                 }
             }
         }
