@@ -1,45 +1,30 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.private.systemtray as SystemTray
 
+// Status-notifier ("tray") apps.
+//   click           -> Activate (open the app)
+//   middle click    -> SecondaryActivate
+//   ⋮ button        -> the app's own context menu
 Item {
     id: root
 
     signal back()
+    signal activated()
 
-    SystemTray.StatusNotifierModel {
-        id: trayModel
-    }
+    SystemTray.StatusNotifierModel { id: trayModel }
 
     ColumnLayout {
         anchors.fill: parent
         spacing: 16
 
-        // --- الرأس (Header) ---
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 16
-
-            CircleButton {
-                size: 40
-                iconSize: 20
-                iconName: Qt.resolvedUrl("../icons/chevron-left.svg")
-                color: "transparent"
-                iconColor: Kirigami.Theme.textColor
-                onClicked: root.back()
-            }
-
-            PixelLabel {
-                Layout.fillWidth: true
-                text: i18n("Active Apps")
-                font.pixelSize: 20
-                font.weight: Font.Bold
-                color: Kirigami.Theme.textColor
-            }
+        PanelHeader {
+            title: i18n("Active apps")
+            onBack: root.back()
         }
 
-        // --- قائمة التطبيقات (ListView) ---
         ListView {
             id: listView
             Layout.fillWidth: true
@@ -47,17 +32,26 @@ Item {
             clip: true
             spacing: 8
             model: trayModel
+            boundsBehavior: Flickable.StopAtBounds
+
+            PixelLabel {
+                anchors.centerIn: parent
+                visible: listView.count === 0
+                text: i18n("No tray apps running")
+                font.pixelSize: 15
+                opacity: 0.6
+            }
 
             delegate: Rectangle {
                 id: delegateRoot
                 width: listView.width
                 height: 56
                 radius: 28
+                scale: mouseArea.pressed ? 0.98 : 1
                 color: mouseArea.containsMouse
                        ? Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.1)
                        : Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.05)
-                
-                property bool useWindowCoords: true // استخدام إحداثيات Wayland المحلية
+                Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
 
                 function firstString(list) {
                     for (var i = 0; i < list.length; ++i) {
@@ -73,7 +67,7 @@ Item {
                     model.itemTitle,
                     model.display,
                     model.id, model.Id
-                ]) || "Unknown App"
+                ]) || i18n("Unknown app")
 
                 readonly property var appIcon: {
                     var named = firstString([model.iconName, model.IconName, model.icon, model.Icon]);
@@ -84,46 +78,40 @@ Item {
                     return "application-x-executable";
                 }
 
-                // كود Claude لفتح القائمة وتتبع الخطأ باستخدام Service
-                function openContextMenu() {
+                // Calls one of the StatusNotifierItem operations
+                // ("Activate", "SecondaryActivate", "ContextMenu").
+                function invoke(operation, anchorItem) {
                     var svc = model.Service;
                     if (!svc || typeof svc.operationDescription !== "function") {
-                        console.warn("AppletsPanel: role 'Service' missing for", appName);
+                        console.warn("AppletsPanel: no Service role for", appName);
                         return;
                     }
-
-                    var g = menuBtn.mapToGlobal(0, menuBtn.height);
-                    var w = menuBtn.mapToItem(null, 0, menuBtn.height);
-                    var pos = useWindowCoords ? w : g;
-
-                    console.warn("AppletsPanel: ContextMenu for", appName,
-                                "| ops =", svc.operationNames(),
-                                "| enabled =", svc.isOperationEnabled("ContextMenu"),
-                                "| global =", Math.round(g.x), Math.round(g.y),
-                                "| window =", Math.round(w.x), Math.round(w.y));
-
-                    var op = svc.operationDescription("ContextMenu");
+                    var pos = anchorItem.mapToItem(null, 0, anchorItem.height);
+                    var op = svc.operationDescription(operation);
                     op.x = Math.round(pos.x);
                     op.y = Math.round(pos.y);
-
-                    var job = svc.startOperationCall(op);
-                    if (job && job.finished) {
-                        job.finished.connect(function (j) {
-                            console.warn("AppletsPanel: ContextMenu job finished, error =", j ? j.error : "?");
-                        });
-                    }
+                    svc.startOperationCall(op);
                 }
 
                 MouseArea {
                     id: mouseArea
                     anchors.fill: parent
                     hoverEnabled: true
+                    acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        if (typeof model.activate === "function") model.activate();
-                        else if (typeof model.trigger === "function") model.trigger();
-                        else if (model.item && typeof model.item.activate === "function") model.item.activate();
+                    onClicked: mouse => {
+                        if (mouse.button === Qt.MiddleButton) {
+                            delegateRoot.invoke("SecondaryActivate", delegateRoot);
+                        } else if (mouse.button === Qt.RightButton) {
+                            delegateRoot.invoke("ContextMenu", menuBtn);
+                        } else {
+                            delegateRoot.invoke("Activate", delegateRoot);
+                            root.activated();
+                        }
                     }
+                    QQC2.ToolTip.visible: containsMouse
+                    QQC2.ToolTip.text: delegateRoot.appName
+                    QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                 }
 
                 RowLayout {
@@ -153,31 +141,11 @@ Item {
                         iconName: Qt.resolvedUrl("../icons/more-vert.svg")
                         color: "transparent"
                         iconColor: Kirigami.Theme.textColor
+                        toolTip: i18n("Menu")
                         z: 2
-                        onClicked: delegateRoot.openContextMenu()
+                        onClicked: delegateRoot.invoke("ContextMenu", menuBtn)
                     }
                 }
-            }
-        }
-
-        // --- زر الرجوع السفلي (Done) ---
-        Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 48
-            radius: 24
-            color: Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.1)
-
-            PixelLabel {
-                anchors.centerIn: parent
-                text: i18n("Done")
-                font.weight: Font.Medium
-                color: Kirigami.Theme.textColor
-            }
-
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.back()
             }
         }
     }
