@@ -16,6 +16,8 @@ Item {
     id: root
     visible: false
 
+    property bool active: false            // popup open -> poll faster / read the profile
+
     // ---- Battery -----------------------------------------------------------
     property bool batteryPresent: false
     property int batteryPercent: 0
@@ -120,16 +122,18 @@ Item {
         }
     }
 
+    // Closed popup: battery only, once a minute (it feeds the tooltip).
     Timer {
-        interval: 15000
+        interval: root.active ? 15000 : 60000
         running: true
         repeat: true
         triggeredOnStart: true
         onTriggered: exec.connectSource(root.batteryCmd)
     }
+    // The power profile is only shown inside the popup.
     Timer {
-        interval: 5000
-        running: true
+        interval: 8000
+        running: root.active
         repeat: true
         triggeredOnStart: true
         onTriggered: exec.connectSource(root.readProfileCmd)
