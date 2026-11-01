@@ -1,26 +1,33 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 
-// Pill tile (Internet / Bluetooth / Power Mode). Press = subtle scale-down,
-// state change = animated colour. `showChevron` adds the Android-style arrow
-// that signals "tap to open a sub-panel".
+// Pill tile (Internet / Bluetooth / Power mode ...).
+//   clicked         -> main action (usually a toggle)
+//   chevronClicked  -> open the details panel (only when `showChevron`)
+//   rightClicked    -> secondary action (also press-and-hold)
 Rectangle {
     id: root
+
+    readonly property bool isPill: true
 
     property string title: ""
     property string subtitle: ""
     property string iconName: ""
     property bool isActive: false
     property bool showChevron: false
+    property bool busy: false
 
     property color activeColor: Kirigami.Theme.highlightColor
-    property color inactiveColor: Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.14)
+    property color inactiveColor: Kirigami.Theme.alternateBackgroundColor
     property color activeTextColor: Kirigami.Theme.highlightedTextColor
     property color inactiveTextColor: Kirigami.Theme.textColor
     readonly property color contentColor: isActive ? activeTextColor : inactiveTextColor
 
     signal clicked()
+    signal chevronClicked()
+    signal rightClicked()
 
     implicitWidth: 160
     implicitHeight: 72
@@ -44,10 +51,25 @@ Rectangle {
         Behavior on opacity { NumberAnimation { duration: 120 } }
     }
 
+    MouseArea {
+        id: area
+        anchors.fill: parent
+        hoverEnabled: true
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        cursorShape: Qt.PointingHandCursor
+        onClicked: mouse => {
+            if (mouse.button === Qt.RightButton)
+                root.rightClicked();
+            else
+                root.clicked();
+        }
+        onPressAndHold: root.rightClicked()
+    }
+
     RowLayout {
         anchors.fill: parent
         anchors.leftMargin: 22
-        anchors.rightMargin: 18
+        anchors.rightMargin: root.showChevron ? 6 : 18
         spacing: 12
 
         PixelIcon {
@@ -82,20 +104,34 @@ Rectangle {
             }
         }
 
-        PixelIcon {
+        // Separate hit area: tapping the arrow opens the panel, tapping the
+        // rest of the pill toggles.
+        Item {
             visible: root.showChevron
-            source: Qt.resolvedUrl("../icons/chevron-right.svg")
-            size: 20
-            color: root.contentColor
-            Layout.alignment: Qt.AlignVCenter
+            Layout.preferredWidth: 44
+            Layout.fillHeight: true
+
+            PixelIcon {
+                anchors.centerIn: parent
+                source: Qt.resolvedUrl("../icons/chevron-right.svg")
+                size: 20
+                color: root.contentColor
+            }
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.chevronClicked()
+            }
         }
     }
 
-    MouseArea {
-        id: area
-        anchors.fill: parent
-        hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
-        onClicked: root.clicked()
+    QQC2.BusyIndicator {
+        anchors.right: parent.right
+        anchors.rightMargin: 16
+        anchors.verticalCenter: parent.verticalCenter
+        width: 28
+        height: 28
+        running: root.busy
+        visible: root.busy
     }
 }
