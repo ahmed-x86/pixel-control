@@ -15,6 +15,7 @@ Item {
     readonly property bool wifiOn: enabledConnections.wirelessEnabled
 
     signal back()
+    signal openSettings()
 
     // Re-scan whenever the panel becomes visible.
     onVisibleChanged: if (visible && wifiOn) handler.requestScan()
@@ -30,22 +31,12 @@ Item {
         spacing: 16
 
         // ---- Title row ----------------------------------------------------
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 12
-
-            CircleButton {
-                iconName: Qt.resolvedUrl("../icons/chevron-left.svg")
-                toolTip: i18n("Back")
-                onClicked: root.back()
-            }
-            PixelLabel {
-                Layout.fillWidth: true
-                text: i18n("Internet")
-                font.pixelSize: 24
-                font.bold: true
-                color: Kirigami.Theme.textColor
-            }
+        PanelHeader {
+            title: i18n("Internet")
+            actionIcon: Qt.resolvedUrl("../icons/refresh.svg")
+            actionToolTip: i18n("Scan for networks")
+            onBack: root.back()
+            onAction: if (root.wifiOn) root.handler.requestScan()
         }
 
         // ---- Wi-Fi main switch -------------------------------------------
@@ -56,7 +47,7 @@ Item {
             scale: switchArea.pressed ? 0.97 : 1.0
             color: root.wifiOn
                    ? Kirigami.Theme.highlightColor
-                   : Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.14)
+                   : Kirigami.Theme.alternateBackgroundColor
             Behavior on color { ColorAnimation { duration: 200 } }
             Behavior on scale { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
 
@@ -213,14 +204,27 @@ Item {
             }
         }
 
-        // ---- Done ----------------------------------------------------------
-        PillButton {
+        // ---- Footer ----------------------------------------------------------
+        RowLayout {
             Layout.fillWidth: true
-            Layout.preferredHeight: 56
-            title: i18n("Done")
-            iconName: Qt.resolvedUrl("../icons/check.svg")
-            isActive: true
-            onClicked: root.back()
+            spacing: 12
+            PillButton {
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
+                Layout.preferredHeight: 56
+                title: i18n("Network settings")
+                iconName: Qt.resolvedUrl("../icons/settings.svg")
+                onClicked: root.openSettings()
+            }
+            PillButton {
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
+                Layout.preferredHeight: 56
+                title: i18n("Done")
+                iconName: Qt.resolvedUrl("../icons/check.svg")
+                isActive: true
+                onClicked: root.back()
+            }
         }
     }
 }
