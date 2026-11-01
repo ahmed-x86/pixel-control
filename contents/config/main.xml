@@ -4,10 +4,320 @@
       xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
                           http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
   <kcfgfile name=""/>
+  <group name="General">
+    <entry name="panelWidth" type="Int">
+      <label>Popup width (px)</label>
+      <default>420</default>
+      <min>340</min>
+      <max>560</max>
+    </entry>
+    <entry name="cornerRadius" type="Int">
+      <label>Corner radius</label>
+      <default>36</default>
+      <min>0</min>
+      <max>48</max>
+    </entry>
+    <entry name="backgroundOpacity" type="Int">
+      <label>Background opacity (%)</label>
+      <default>95</default>
+      <min>30</min>
+      <max>100</max>
+    </entry>
+    <entry name="tileSize" type="Int">
+      <label>Tile size (px)</label>
+      <default>72</default>
+      <min>52</min>
+      <max>96</max>
+    </entry>
+    <entry name="showTileLabels" type="Bool">
+      <label>Show a text label under each round tile</label>
+      <default>false</default>
+    </entry>
+    <entry name="hideUnavailableTiles" type="Bool">
+      <label>Hide tiles that are not available on this system</label>
+      <default>true</default>
+    </entry>
+    <entry name="collapseAfterAction" type="Bool">
+      <label>Close the popup after launching an action</label>
+      <default>true</default>
+    </entry>
+    <entry name="compactIcon" type="String">
+      <label>Panel icon (theme icon name)</label>
+      <default>view-grid</default>
+    </entry>
+    <entry name="compactScrollVolume" type="Bool">
+      <label>Scroll on the panel icon changes the volume</label>
+      <default>true</default>
+    </entry>
+    <entry name="compactMiddleMute" type="Bool">
+      <label>Middle-click on the panel icon mutes the speakers</label>
+      <default>true</default>
+    </entry>
+    <entry name="compactMicDot" type="Bool">
+      <label>Show a dot on the panel icon while the microphone is in use</label>
+      <default>true</default>
+    </entry>
+    <entry name="compactMutedBadge" type="Bool">
+      <label>Show a badge on the panel icon while muted</label>
+      <default>true</default>
+    </entry>
+  </group>
+  <group name="Layout">
+    <entry name="sectionOrder" type="StringList">
+      <label>Order of the sections</label>
+      <default>header,sliders,tiles,media</default>
+    </entry>
+    <entry name="sliderOrder" type="StringList">
+      <label>Sliders</label>
+      <default>brightness,volume,mic</default>
+    </entry>
+    <entry name="tileOrder" type="StringList">
+      <label>Tiles</label>
+      <default>internet,bluetooth,dnd,nightlight,airplane,screenshot,powermode,screenrecord,customize</default>
+    </entry>
+    <entry name="wideTiles" type="StringList">
+      <label>Tiles drawn wide (2 columns); all others are round</label>
+      <default>internet,bluetooth,powermode</default>
+    </entry>
+    <entry name="controlsSliders" type="StringList">
+      <label>Sliders on the All sliders page</label>
+      <default>brightness,volume,mic,phonevolume</default>
+    </entry>
+    <entry name="bottomOrder" type="StringList">
+      <label>Bottom bar</label>
+      <default>tray,settings,power</default>
+    </entry>
+    <entry name="headerIcons" type="StringList">
+      <label>Status icons in the header</label>
+      <default>wifi,bluetooth,volume,mic,dnd,caffeine,phone,battery</default>
+    </entry>
+  </group>
+  <group name="Header">
+    <entry name="showSeconds" type="Bool">
+      <label>Show seconds</label>
+      <default>false</default>
+    </entry>
+    <entry name="clockFormat" type="Int">
+      <label>0 system, 1 24h, 2 12h</label>
+      <default>0</default>
+      <min>0</min>
+      <max>2</max>
+    </entry>
+    <entry name="showDate" type="Bool">
+      <label>Show the date</label>
+      <default>true</default>
+    </entry>
+    <entry name="dateFormat" type="String">
+      <label>Date format</label>
+      <default>dddd, d MMMM</default>
+    </entry>
+    <entry name="clockSize" type="Int">
+      <label>Clock size (px)</label>
+      <default>64</default>
+      <min>32</min>
+      <max>96</max>
+    </entry>
+    <entry name="showBatteryPercent" type="Bool">
+      <label>Show battery percentage</label>
+      <default>true</default>
+    </entry>
+    <entry name="batteryLowThreshold" type="Int">
+      <label>Low battery level (%)</label>
+      <default>20</default>
+      <min>5</min>
+      <max>50</max>
+    </entry>
+  </group>
+  <group name="Sliders">
+    <entry name="volumeStep" type="Int">
+      <label>Volume step for scroll (%)</label>
+      <default>5</default>
+      <min>1</min>
+      <max>20</max>
+    </entry>
+    <entry name="maxVolume" type="Int">
+      <label>Maximum volume (%)</label>
+      <default>100</default>
+      <min>100</min>
+      <max>150</max>
+    </entry>
+    <entry name="showSliderPercent" type="Bool">
+      <label>Show the percentage on sliders</label>
+      <default>true</default>
+    </entry>
+    <entry name="audioPollActive" type="Int">
+      <label>Audio refresh while open (ms)</label>
+      <default>1500</default>
+      <min>500</min>
+      <max>10000</max>
+    </entry>
+    <entry name="audioPollIdle" type="Int">
+      <label>Audio refresh while closed (ms)</label>
+      <default>5000</default>
+      <min>2000</min>
+      <max>60000</max>
+    </entry>
+    <entry name="brightnessMinPercent" type="Int">
+      <label>Lowest allowed brightness (%)</label>
+      <default>1</default>
+      <min>1</min>
+      <max>30</max>
+    </entry>
+    <entry name="brightnessStep" type="Int">
+      <label>Brightness step for scroll (%)</label>
+      <default>5</default>
+      <min>1</min>
+      <max>20</max>
+    </entry>
+  </group>
   <group name="Appearance">
     <entry name="mediaPlayerVisibility" type="Int">
+      <label>0 always, 1 when active, 2 never</label>
       <default>1</default>
-      <!-- 0: Always Show, 1: Show When Active, 2: Never Show -->
+      <min>0</min>
+      <max>2</max>
+    </entry>
+    <entry name="mediaSkipMode" type="Int">
+      <label>0 previous/next track, 1 seek by seconds</label>
+      <default>0</default>
+      <min>0</min>
+      <max>1</max>
+    </entry>
+    <entry name="mediaSeekStep" type="Int">
+      <label>Seek step (seconds)</label>
+      <default>5</default>
+      <min>1</min>
+      <max>60</max>
+    </entry>
+    <entry name="mediaShowTime" type="Bool">
+      <label>Show elapsed / total time when hovering the progress bar</label>
+      <default>true</default>
+    </entry>
+    <entry name="mediaArtOpacity" type="Int">
+      <label>Album art opacity (%)</label>
+      <default>60</default>
+      <min>0</min>
+      <max>100</max>
+    </entry>
+  </group>
+  <group name="Tiles">
+    <entry name="screenshotMode" type="Int">
+      <label>Screenshot mode</label>
+      <default>0</default>
+      <min>0</min>
+      <max>5</max>
+    </entry>
+    <entry name="screenshotDelay" type="Int">
+      <label>Delay before capture (ms)</label>
+      <default>600</default>
+      <min>0</min>
+      <max>5000</max>
+    </entry>
+    <entry name="recordMode" type="Int">
+      <label>Screen record mode</label>
+      <default>0</default>
+      <min>0</min>
+      <max>2</max>
+    </entry>
+    <entry name="nightLightTemperature" type="Int">
+      <label>Night Light temperature (K), 0 = system value</label>
+      <default>0</default>
+      <min>0</min>
+      <max>6500</max>
+    </entry>
+    <entry name="darkScheme" type="String">
+      <label>Dark colour scheme</label>
+      <default>BreezeDark</default>
+    </entry>
+    <entry name="lightScheme" type="String">
+      <label>Light colour scheme</label>
+      <default>BreezeLight</default>
+    </entry>
+    <entry name="custom1Label" type="String">
+      <label>Custom tile 1: label</label>
+      <default></default>
+    </entry>
+    <entry name="custom1Icon" type="String">
+      <label>Custom tile 1: icon</label>
+      <default>system-run</default>
+    </entry>
+    <entry name="custom1Command" type="String">
+      <label>Custom tile 1: command</label>
+      <default></default>
+    </entry>
+    <entry name="custom2Label" type="String">
+      <label>Custom tile 2: label</label>
+      <default></default>
+    </entry>
+    <entry name="custom2Icon" type="String">
+      <label>Custom tile 2: icon</label>
+      <default>system-run</default>
+    </entry>
+    <entry name="custom2Command" type="String">
+      <label>Custom tile 2: command</label>
+      <default></default>
+    </entry>
+  </group>
+  <group name="Session">
+    <entry name="settingsCommand" type="String">
+      <label>Command of the Settings button</label>
+      <default>systemsettings</default>
+    </entry>
+    <entry name="powerAction" type="Int">
+      <label>0 power menu, 1 KDE logout screen</label>
+      <default>0</default>
+      <min>0</min>
+      <max>1</max>
+    </entry>
+    <entry name="confirmSession" type="Bool">
+      <label>Ask for confirmation (KDE prompt) before shutdown / restart / log out</label>
+      <default>true</default>
+    </entry>
+  </group>
+  <group name="KdeConnect">
+    <entry name="kdeconnectSections" type="StringList">
+      <label>Blocks on the KDE Connect page</label>
+      <default>battery,volume,media,actions</default>
+    </entry>
+  </group>
+  <group name="Colors">
+    <entry name="useCustomColors" type="Bool">
+      <label>Use the colours below instead of the system theme</label>
+      <default>false</default>
+    </entry>
+    <entry name="colorBackground" type="Color">
+      <label>Popup background</label>
+      <default>#16161b</default>
+    </entry>
+    <entry name="colorText" type="Color">
+      <label>Icons and text</label>
+      <default>#ffffff</default>
+    </entry>
+    <entry name="colorActiveText" type="Color">
+      <label>Icons and text on active tiles and slider progress</label>
+      <default>#000000</default>
+    </entry>
+    <entry name="colorAccent" type="Color">
+      <label>Active tiles and slider progress</label>
+      <default>#f2f2f7</default>
+    </entry>
+    <entry name="colorTile" type="Color">
+      <label>Inactive tiles and cards</label>
+      <default>#2a2b33</default>
+    </entry>
+    <entry name="colorTrack" type="Color">
+      <label>Slider track</label>
+      <default>#2a2b33</default>
+    </entry>
+  </group>
+  <group name="State">
+    <entry name="airplaneWifiWasOn" type="Bool">
+      <label>internal</label>
+      <default>true</default>
+    </entry>
+    <entry name="airplaneBtWasOn" type="Bool">
+      <label>internal</label>
+      <default>true</default>
     </entry>
   </group>
 </kcfg>
