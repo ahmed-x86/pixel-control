@@ -16,7 +16,7 @@ Rectangle {
     implicitWidth: size
     implicitHeight: size
     radius: width / 2
-    color: Kirigami.ColorUtils.tintWithAlpha(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.14)
+    color: Kirigami.Theme.alternateBackgroundColor
     opacity: enabled ? 1 : 0.4
     scale: area.pressed ? 0.9 : 1.0
 
