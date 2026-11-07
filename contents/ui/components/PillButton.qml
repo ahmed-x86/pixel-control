@@ -18,6 +18,9 @@ Rectangle {
     property bool isActive: false
     property bool showChevron: false
     property bool busy: false
+    property bool style17: false        // Android 17 look: icon chip on the left
+    property bool soft: false           // with style17: small subtle chip instead of the inverted one
+    readonly property real chipSize: Math.round(height * (soft ? 0.56 : 0.62))
 
     property color activeColor: Kirigami.Theme.highlightColor
     property color inactiveColor: Kirigami.Theme.alternateBackgroundColor
@@ -68,15 +71,34 @@ Rectangle {
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 22
+        anchors.leftMargin: root.style17 ? Math.round((root.height - root.chipSize) / 2) : 22
         anchors.rightMargin: root.showChevron ? 6 : 18
         spacing: 12
 
-        PixelIcon {
-            source: root.iconName
-            size: 24
-            color: root.contentColor
+        Item {
             Layout.alignment: Qt.AlignVCenter
+            Layout.preferredWidth: root.style17 ? root.chipSize : 24
+            Layout.preferredHeight: Layout.preferredWidth
+
+            Rectangle {
+                visible: root.style17
+                anchors.fill: parent
+                radius: (root.isActive && !root.soft) ? width * 0.32 : width / 2
+                color: root.soft
+                       ? Kirigami.ColorUtils.tintWithAlpha(root.isActive ? root.activeColor : root.inactiveColor,
+                                                           root.contentColor, root.isActive ? 0.22 : 0.16)
+                       : root.contentColor
+                Behavior on radius { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                Behavior on color { ColorAnimation { duration: 200 } }
+            }
+            PixelIcon {
+                anchors.centerIn: parent
+                source: root.iconName
+                size: 24
+                color: (root.style17 && !root.soft)
+                       ? (root.isActive ? root.activeColor : root.inactiveColor)
+                       : root.contentColor
+            }
         }
 
         ColumnLayout {
@@ -88,7 +110,8 @@ Rectangle {
                 Layout.fillWidth: true
                 text: root.title
                 font.pixelSize: 16
-                font.bold: true
+                font.bold: !root.soft
+                font.weight: root.soft ? Font.Medium : Font.Bold
                 color: root.contentColor
                 elide: Text.ElideRight
             }
