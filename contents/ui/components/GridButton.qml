@@ -20,6 +20,8 @@ Item {
     property bool busy: false
     property bool showLabel: false
     property int labelHeight: 22
+    property bool style17: false        // Android 17 look: soft square tile + icon chip
+    readonly property color fgColor: isActive ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
     property bool themeIcon: false      // iconName is a theme icon name instead of an svg url
 
     signal clicked()
@@ -41,7 +43,8 @@ Item {
         anchors.top: parent.top
         width: Math.min(root.width, root.height - (root.showLabel ? root.labelHeight : 0))
         height: width
-        radius: root.isActive ? width * 0.36 : width / 2
+        radius: root.style17 ? width * 0.36
+                             : (root.isActive ? width * 0.36 : width / 2)
         scale: area.pressed ? 0.9 : 1.0
         color: root.isActive
                ? Kirigami.Theme.highlightColor
@@ -54,17 +57,31 @@ Item {
         Rectangle {
             anchors.fill: parent
             radius: parent.radius
-            color: icon.color
+            color: root.fgColor
             opacity: area.pressed ? 0.16 : (area.containsMouse ? 0.08 : 0)
             Behavior on opacity { NumberAnimation { duration: 120 } }
+        }
+
+        // Android 17: the icon sits on a lighter chip inside the tile.
+        Rectangle {
+            visible: root.style17
+            anchors.centerIn: parent
+            width: Math.round(parent.width * 0.62)
+            height: width
+            radius: root.isActive ? width * 0.32 : width / 2
+            color: root.fgColor
+            Behavior on radius { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+            Behavior on color { ColorAnimation { duration: 200 } }
         }
 
         PixelIcon {
             id: icon
             anchors.centerIn: parent
             source: root.iconName
-            size: 26
-            color: root.isActive ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
+            size: root.style17 ? 22 : 26
+            color: root.style17
+                   ? (root.isActive ? Kirigami.Theme.highlightColor : Kirigami.Theme.alternateBackgroundColor)
+                   : root.fgColor
             Behavior on color { ColorAnimation { duration: 200 } }
             opacity: root.busy ? 0.5 : 1
         }
