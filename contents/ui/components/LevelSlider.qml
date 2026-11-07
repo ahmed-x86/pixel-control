@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
+import org.kde.plasma.plasmoid
 
 // The pill-shaped slider used for brightness, volume, microphone, phone ...
 //  * drag / click anywhere on the track to set the level
@@ -33,6 +34,44 @@ Item {
     property string subtitle: ""
     property string valueText: ""          // overrides the "NN%" label when set
     readonly property bool dragging: area.pressed
+
+    // Style: set in Settings -> Layout, for all sliders or per slider (by id).
+    property string sliderId: ""
+    function styleFor(id) {
+        const conf = Plasmoid.configuration;
+        const list = conf.sliderStyles || [];
+        const pre = id + ":";
+        if (id.length > 0)
+            for (let i = 0; i < list.length; ++i)
+                if (list[i].indexOf(pre) === 0)
+                    return list[i].substring(pre.length) === "17";
+        return conf.sliderStyle === 1;
+    }
+    readonly property bool style17: styleFor(sliderId)
+    // Android 17 geometry: [ filled pill ] gap [ handle ]
+    readonly property int handleWidth: 4
+    readonly property int handleGap: 3
+    // Corner radius of the track in the Android 17 look: a soft rectangle, not a pill.
+    readonly property real corner17: Math.round(height * 0.3)
+    readonly property real shownC: Math.max(0, Math.min(1, shown))
+    // Distance the progress can travel (progress + gap + handle must fit in the track).
+    readonly property real travel17: Math.max(1, width - handleGap - handleWidth)
+    // 0..1: how far the handle has entered the rounded right-hand end. While it
+    // is > 0 the handle gets narrower and shorter and the gap closes, so at 100%
+    // the handle has vanished and the progress fills the whole track.
+    readonly property real exit17: Math.max(0, Math.min(1, 1 - (1 - shownC) * travel17 / corner17))
+    readonly property real handleW17: handleWidth * (1 - exit17)
+    readonly property real gap17: handleGap * (1 - exit17)
+    // Right edge of the progress.
+    readonly property real fillEnd17: shownC * travel17 + exit17 * (handleGap + handleWidth)
+    // Height available at distance u from the track's left/right end (follows the rounded corner).
+    function arcHeight(u) {
+        const R = corner17;
+        if (u >= R)
+            return height;
+        const d = R - Math.max(0, u);
+        return Math.max(0, height - 2 * (R - Math.sqrt(Math.max(0, R * R - d * d))));
+    }
 
     signal moved(real value)               // while dragging / scrolling
     signal released()
@@ -147,7 +186,7 @@ Item {
     Rectangle {
         id: track
         anchors.fill: parent
-        radius: height / 2
+        radius: root.style17 ? root.corner17 : height / 2
         color: Kirigami.Theme.activeBackgroundColor
         clip: true
 
@@ -161,7 +200,9 @@ Item {
             function apply(x) {
                 if (width <= 0)
                     return;
-                root.pending = Math.max(0, Math.min(1, x / width));
+                root.pending = root.style17
+                    ? Math.max(0, Math.min(1, (x - (root.handleGap + root.handleWidth / 2)) / root.travel17))
+                    : Math.max(0, Math.min(1, x / width));
                 root.moved(root.pending);
             }
             onPressed: mouse => apply(mouse.x)
@@ -196,19 +237,62 @@ Item {
         Rectangle {
             id: fill
             height: parent.height
-            width: Math.max(height, parent.width * Math.max(0, Math.min(1, root.shown)))
+            width: root.style17 ? root.fillEnd17
+                                : Math.max(height, parent.width * root.shownC)
             radius: height / 2
-            color: root.fillColor
+            visible: width > 0
+            // Android 17 draws its own track-shaped rectangle below (cut off at the
+            // progress), so this one only paints in the classic look.
+            color: root.style17 ? "transparent" : root.fillColor
             clip: true
             Behavior on color { ColorAnimation { duration: 200 } }
             Behavior on width {
-                enabled: !root.dragging
+                // The Android 17 handle follows the progress directly, so it must not lag behind.
+                enabled: !root.dragging && !root.style17
                 NumberAnimation { duration: 120; easing.type: Easing.OutCubic }
+            }
+
+            // Android 17: a rectangle shaped like the whole track, cut off by this
+            // item's edge. Left end is rounded, the cut edge is straight, and at
+            // 100% the cut disappears so the rounded right end shows by itself.
+            Rectangle {
+                visible: root.style17
+                x: 0
+                width: track.width
+                height: parent.height
+                radius: root.corner17
+                color: root.fillColor
+                Behavior on color { ColorAnimation { duration: 200 } }
             }
 
             // 3) same content in the "covered" colour, clipped to the progress
             SliderContent {
                 x: root.contentLeft
+                width: track.width - root.contentLeft - root.contentRight
+                height: track.height
+                owner: root
+                fg: root.coveredColor
+            }
+        }
+
+        // Android 17: the handle, separated from the progress by a gap. It is
+        // clipped and carries its own "covered" copy of the content so text under
+        // it changes colour like everywhere else.
+        Rectangle {
+            id: handle
+            visible: root.style17 && root.handleW17 > 0.05
+            x: root.fillEnd17 + root.gap17
+            width: root.handleW17
+            height: root.arcHeight(Math.min(x, track.width - x - width))
+            y: (track.height - height) / 2
+            radius: Math.min(2, width / 2)
+            color: root.fillColor
+            clip: true
+            Behavior on color { ColorAnimation { duration: 200 } }
+
+            SliderContent {
+                x: root.contentLeft - handle.x
+                y: -handle.y
                 width: track.width - root.contentLeft - root.contentRight
                 height: track.height
                 owner: root
