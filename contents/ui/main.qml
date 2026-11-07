@@ -343,7 +343,6 @@ PlasmoidItem {
                         contentHeight: sectionsColumn.implicitHeight
                         boundsBehavior: Flickable.StopAtBounds
                         interactive: contentHeight > height
-                        QQC2.ScrollBar.vertical: QQC2.ScrollBar { policy: QQC2.ScrollBar.AsNeeded }
 
                         ColumnLayout {
                             id: sectionsColumn
@@ -498,6 +497,24 @@ PlasmoidItem {
                     showBatteryPercent: root.cfg.showBatteryPercent
                     batteryLow: root.cfg.batteryLowThreshold
 
+                    clockFont: root.cfg.clockFont
+                    clockWeightIndex: root.cfg.clockWeight
+                    clockItalic: root.cfg.clockItalic
+                    clockSpacing: root.cfg.clockSpacing
+                    clockColorMode: root.cfg.clockColorMode
+                    clockCustomColor: root.cfg.clockColor
+                    clockOpacity: root.cfg.clockOpacity
+                    dateFont: root.cfg.dateFont
+                    dateSize: root.cfg.dateSize
+                    dateWeightIndex: root.cfg.dateWeight
+                    dateItalic: root.cfg.dateItalic
+                    dateSpacing: root.cfg.dateSpacing
+                    dateUppercase: root.cfg.dateUppercase
+                    dateColorMode: root.cfg.dateColorMode
+                    dateCustomColor: root.cfg.dateColor
+                    dateOpacity: root.cfg.dateOpacity
+                    dateGap: root.cfg.dateGap
+
                     onVolumeClicked: root.audioItem.toggleMute()
                     onMicClicked: root.audioItem.toggleMicMute()
                 }
@@ -586,6 +603,9 @@ PlasmoidItem {
                     registry: reg
                     order: root.cfg.tileOrder
                     wideIds: root.cfg.wideTiles
+                    round17Ids: root.cfg.round17Tiles
+                    wide17Ids: root.cfg.wide17Tiles
+                    wide17sIds: root.cfg.wide17sTiles
                     hideUnavailable: root.cfg.hideUnavailableTiles
                     showLabels: root.cfg.showTileLabels
                     tileSize: root.cfg.tileSize
