@@ -3,6 +3,7 @@ import QtQuick
 // Microphone slider. Turns into a warning colour while an app is recording.
 LevelSlider {
     id: root
+    sliderId: "mic"
 
     property var audio: null
     property int step: 5
