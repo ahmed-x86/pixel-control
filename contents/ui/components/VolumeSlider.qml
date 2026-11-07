@@ -4,6 +4,7 @@ import QtQuick
 // in the Sound page and in the "All sliders" page.
 LevelSlider {
     id: root
+    sliderId: "volume"
 
     property var audio: null
     property int step: 5
