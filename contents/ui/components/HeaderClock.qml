@@ -37,6 +37,32 @@ Item {
     property bool showBatteryPercent: true
     property int batteryLow: 20
 
+    // ---- clock / date look (Settings -> Clock style) ----
+    property string clockFont: ""             // "" = the default Pixel font stack
+    property int clockWeightIndex: 2          // index into weights below
+    property bool clockItalic: false
+    property real clockSpacing: 0
+    property int clockColorMode: 0            // 0 text colour, 1 accent, 2 custom
+    property color clockCustomColor: "#ffffff"
+    property int clockOpacity: 100
+    property string dateFont: ""
+    property int dateSize: 15
+    property int dateWeightIndex: 3
+    property bool dateItalic: false
+    property real dateSpacing: 0
+    property bool dateUppercase: false
+    property int dateColorMode: 0
+    property color dateCustomColor: "#ffffff"
+    property int dateOpacity: 70
+    property int dateGap: -8
+
+    readonly property var weights: [Font.Thin, Font.Light, Font.Normal, Font.Medium, Font.Bold, Font.Black]
+    readonly property string defaultFamily: "Google Sans, Product Sans, sans-serif"
+    function pickColor(mode, custom) {
+        return mode === 1 ? Kirigami.Theme.highlightColor
+             : (mode === 2 ? custom : Kirigami.Theme.textColor);
+    }
+
     signal volumeClicked()
     signal micClicked()
     signal batteryClicked()
@@ -78,20 +104,28 @@ Item {
             anchors.top: parent.top
             text: Qt.formatTime(root.now, root.timeFormat)
             font.pixelSize: root.clockSize
-            font.weight: Font.Normal
-            color: Kirigami.Theme.textColor
+            font.family: root.clockFont.length > 0 ? root.clockFont : root.defaultFamily
+            font.weight: root.weights[Math.max(0, Math.min(5, root.clockWeightIndex))]
+            font.italic: root.clockItalic
+            font.letterSpacing: root.clockSpacing
+            color: root.pickColor(root.clockColorMode, root.clockCustomColor)
+            opacity: root.clockOpacity / 100
             lineHeight: 0.8
         }
 
         PixelLabel {
             visible: root.showDate
             anchors.top: timeText.bottom
-            anchors.topMargin: -8
+            anchors.topMargin: root.dateGap
             text: Qt.formatDate(root.now, root.dateFormat)
-            font.pixelSize: 15
-            font.weight: Font.Medium
-            color: Kirigami.Theme.textColor
-            opacity: 0.7
+            font.pixelSize: root.dateSize
+            font.family: root.dateFont.length > 0 ? root.dateFont : root.defaultFamily
+            font.weight: root.weights[Math.max(0, Math.min(5, root.dateWeightIndex))]
+            font.italic: root.dateItalic
+            font.letterSpacing: root.dateSpacing
+            font.capitalization: root.dateUppercase ? Font.AllUppercase : Font.MixedCase
+            color: root.pickColor(root.dateColorMode, root.dateCustomColor)
+            opacity: root.dateOpacity / 100
         }
     }
 
