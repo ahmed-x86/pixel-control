@@ -15,7 +15,11 @@ GridLayout {
     required property var ctrl            // main.qml root (state + actions)
     required property var registry
     property var order: []
-    property var wideIds: []              // ids shown as a wide pill, others are round
+    property var wideIds: []              // ids shown as a wide pill (classic)
+    property var round17Ids: []           // ids shown round, Android 17 style
+    property var wide17Ids: []            // ids shown wide, Android 17 style
+    property var wide17sIds: []           // ids shown wide, Android 17 "soft" style
+                                          // (everything else: classic round)
     property bool hideUnavailable: true
     property bool showLabels: false
     property int tileSize: 72
@@ -79,7 +83,13 @@ GridLayout {
             required property string modelData
 
             readonly property var def: grid.registry.find(grid.registry.tiles, modelData)
-            readonly property bool wide: grid.wideIds.indexOf(modelData) >= 0
+            readonly property bool soft: grid.wide17sIds.indexOf(modelData) >= 0
+            readonly property bool style17: soft
+                                            || grid.round17Ids.indexOf(modelData) >= 0
+                                            || grid.wide17Ids.indexOf(modelData) >= 0
+            readonly property bool wide: soft
+                                         || grid.wide17Ids.indexOf(modelData) >= 0
+                                         || (!style17 && grid.wideIds.indexOf(modelData) >= 0)
             readonly property var spec: specLoader.item
 
             Layout.fillWidth: true
@@ -111,6 +121,7 @@ GridLayout {
                     busy: slot.spec.busy
                     enabled: slot.spec.enabledTile
                     showLabel: grid.showLabels
+                    style17: slot.style17
                     onClicked: slot.spec.primary()
                     onRightClicked: slot.spec.secondary()
                 }
@@ -130,6 +141,8 @@ GridLayout {
                         busy: slot.spec.busy
                         enabled: slot.spec.enabledTile
                         showChevron: slot.spec.showChevron
+                        style17: slot.style17
+                        soft: slot.soft
                         onClicked: slot.spec.primary()
                         onChevronClicked: { if (slot.spec.hasChevronAction) slot.spec.chevron(); else slot.spec.primary(); }
                         onRightClicked: slot.spec.secondary()
