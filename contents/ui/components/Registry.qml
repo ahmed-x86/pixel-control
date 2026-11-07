@@ -8,8 +8,9 @@ QtObject {
 
     function icon(name) { return Qt.resolvedUrl("../icons/" + name + ".svg"); }
 
-    // Every tile can be shown "wide" (2 columns) or "round" (1 column); the
-    // shape is chosen in Settings -> Layout (config key wideTiles).
+    // Every tile has 4 styles: round / wide (classic) and round17 / wide17
+    // (Android 17 look). Chosen in Settings -> Layout (config keys wideTiles,
+    // round17Tiles, wide17Tiles).
     readonly property var tiles: [
         { id: "internet",    label: i18n("Internet"),           icon: "wifi" },
         { id: "bluetooth",   label: i18n("Bluetooth"),          icon: "bluetooth" },
