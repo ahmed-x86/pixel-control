@@ -5,6 +5,7 @@ import org.kde.plasma.private.brightnesscontrolplugin
 // Screen brightness (first display). Uses Plasma's own brightness plugin.
 LevelSlider {
     id: root
+    sliderId: "brightness"
 
     property int minPercent: 1
     property int stepPercent: 5
