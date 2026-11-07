@@ -20,18 +20,73 @@ ColumnLayout {
     property bool shapeEnabled: false
     property var wideValue: []
     property var wideDefault: []
+    property var round17Value: []
+    property var round17Default: []
+    property var wide17Value: []
+    property var wide17Default: []
+    property var wide17sValue: []
+    property var wide17sDefault: []
+
+    // Optional per-item slider style (same as all / classic / Android 17).
+    property bool sliderStyleEnabled: false
+    property var styleValue: []          // entries "id:classic" / "id:17"
+    signal stylesEdited(var list)
+
+    function styleOf(id) {
+        const pre = id + ":";
+        const l = styleValue || [];
+        for (let i = 0; i < l.length; ++i)
+            if (l[i].indexOf(pre) === 0)
+                return l[i].substring(pre.length);
+        return "auto";
+    }
+    function styleLabel(s) {
+        return s === "17" ? i18n("Android 17") : (s === "classic" ? i18n("Classic") : i18n("Default"));
+    }
+    function setStyle(id, s) {
+        const l = (styleValue || []).filter(e => e.indexOf(id + ":") !== 0);
+        if (s !== "auto")
+            l.push(id + ":" + s);
+        stylesEdited(l);
+    }
 
     signal valueEdited(var list)
-    signal wideEdited(var list)
+    signal shapesEdited(var wide, var round17, var wide17, var wide17s)
 
-    function toggleWide(id) {
-        const a = (wideValue || []).slice();
-        const i = a.indexOf(id);
-        if (i >= 0)
-            a.splice(i, 1);
-        else
-            a.push(id);
-        wideEdited(a);
+    // "round" | "wide" | "round17" | "wide17"
+    function shapeOf(id) {
+        if ((wide17sValue || []).indexOf(id) >= 0) return "wide17s";
+        if ((wide17Value || []).indexOf(id) >= 0) return "wide17";
+        if ((round17Value || []).indexOf(id) >= 0) return "round17";
+        if ((wideValue || []).indexOf(id) >= 0) return "wide";
+        return "round";
+    }
+    function shapeLabel(s) {
+        switch (s) {
+        case "wide":    return i18n("Wide");
+        case "round17": return i18n("Round 17");
+        case "wide17":  return i18n("Wide 17");
+        case "wide17s": return i18n("Wide 17 Soft");
+        }
+        return i18n("Round");
+    }
+    function shapeIcon(s) {
+        switch (s) {
+        case "wide":    return "view-split-left-right";
+        case "round17": return "media-record";
+        case "wide17":  return "view-split-left-right";
+        case "wide17s": return "view-split-left-right";
+        }
+        return "media-record";
+    }
+    function setShape(id, shape) {
+        const strip = l => (l || []).filter(x => x !== id);
+        const w = strip(wideValue), r = strip(round17Value), w17 = strip(wide17Value), w17s = strip(wide17sValue);
+        if (shape === "wide") w.push(id);
+        else if (shape === "round17") r.push(id);
+        else if (shape === "wide17") w17.push(id);
+        else if (shape === "wide17s") w17s.push(id);
+        shapesEdited(w, r, w17, w17s);
     }
 
     function entry(id) {
@@ -67,8 +122,15 @@ ColumnLayout {
 
     spacing: Kirigami.Units.smallSpacing
 
+    // Never wider than this: otherwise the long hint text refuses to wrap, the
+    // form grows past the window edge and the buttons on the right disappear.
+    Layout.fillWidth: true
+    Layout.maximumWidth: Kirigami.Units.gridUnit * 32
+    Layout.preferredWidth: Kirigami.Units.gridUnit * 32
+
     QQC2.Label {
         Layout.fillWidth: true
+        Layout.preferredWidth: 0
         visible: ed.hint.length > 0
         text: ed.hint
         wrapMode: Text.WordWrap
@@ -99,13 +161,80 @@ ColumnLayout {
             elide: Text.ElideRight
         }
         QQC2.Button {
+            id: shapeBtn
             visible: row.shown && ed.shapeEnabled
-            readonly property bool isWide: row.info && (ed.wideValue || []).indexOf(row.info.id) >= 0
-            text: isWide ? i18n("Wide") : i18n("Round")
-            icon.name: isWide ? "view-split-left-right" : "media-record"
-            onClicked: ed.toggleWide(row.info.id)
-            QQC2.ToolTip.text: i18n("Switch between a round tile and a wide tile")
+            readonly property string shape: row.info ? ed.shapeOf(row.info.id) : "round"
+            text: ed.shapeLabel(shape)
+            icon.name: ed.shapeIcon(shape)
+            onClicked: shapeMenu.popup(shapeBtn, 0, shapeBtn.height)
+            QQC2.ToolTip.text: i18n("Choose the tile style")
             QQC2.ToolTip.visible: hovered
+
+            QQC2.Menu {
+                id: shapeMenu
+                QQC2.MenuItem {
+                    text: i18n("Round")
+                    checkable: true
+                    checked: shapeBtn.shape === "round"
+                    onTriggered: ed.setShape(row.info.id, "round")
+                }
+                QQC2.MenuItem {
+                    text: i18n("Wide")
+                    checkable: true
+                    checked: shapeBtn.shape === "wide"
+                    onTriggered: ed.setShape(row.info.id, "wide")
+                }
+                QQC2.MenuItem {
+                    text: i18n("Round 17  (Android 17 style)")
+                    checkable: true
+                    checked: shapeBtn.shape === "round17"
+                    onTriggered: ed.setShape(row.info.id, "round17")
+                }
+                QQC2.MenuItem {
+                    text: i18n("Wide 17  (Android 17 style)")
+                    checkable: true
+                    checked: shapeBtn.shape === "wide17"
+                    onTriggered: ed.setShape(row.info.id, "wide17")
+                }
+                QQC2.MenuItem {
+                    text: i18n("Wide 17 Soft  (Android 17, small subtle icon)")
+                    checkable: true
+                    checked: shapeBtn.shape === "wide17s"
+                    onTriggered: ed.setShape(row.info.id, "wide17s")
+                }
+            }
+        }
+        QQC2.Button {
+            id: styleBtn
+            visible: row.shown && ed.sliderStyleEnabled
+            readonly property string style: row.info ? ed.styleOf(row.info.id) : "auto"
+            text: ed.styleLabel(style)
+            icon.name: "games-config-board"
+            onClicked: styleMenu.popup(styleBtn, 0, styleBtn.height)
+            QQC2.ToolTip.text: i18n("Choose the slider style")
+            QQC2.ToolTip.visible: hovered
+
+            QQC2.Menu {
+                id: styleMenu
+                QQC2.MenuItem {
+                    text: i18n("Default  (same as all sliders)")
+                    checkable: true
+                    checked: styleBtn.style === "auto"
+                    onTriggered: ed.setStyle(row.info.id, "auto")
+                }
+                QQC2.MenuItem {
+                    text: i18n("Classic")
+                    checkable: true
+                    checked: styleBtn.style === "classic"
+                    onTriggered: ed.setStyle(row.info.id, "classic")
+                }
+                QQC2.MenuItem {
+                    text: i18n("Android 17  (handle + gap)")
+                    checkable: true
+                    checked: styleBtn.style === "17"
+                    onTriggered: ed.setStyle(row.info.id, "17")
+                }
+            }
         }
         QQC2.ToolButton {
             visible: row.shown
@@ -180,8 +309,10 @@ ColumnLayout {
         text: i18n("Reset to default")
         onClicked: {
             ed.valueEdited(ed.defaultValue);
+            if (ed.sliderStyleEnabled)
+                ed.stylesEdited([]);
             if (ed.shapeEnabled)
-                ed.wideEdited(ed.wideDefault);
+                ed.shapesEdited(ed.wideDefault, ed.round17Default, ed.wide17Default, ed.wide17sDefault);
         }
     }
 }
