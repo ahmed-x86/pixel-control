@@ -3,6 +3,7 @@ import QtQuick
 // Media volume of the phone, through KDE Connect.
 LevelSlider {
     id: root
+    sliderId: "phonevolume"
 
     property var kde: null
     property int step: 5
