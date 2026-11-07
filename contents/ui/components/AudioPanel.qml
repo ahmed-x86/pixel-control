@@ -48,7 +48,6 @@ Item {
             contentWidth: width
             contentHeight: col.implicitHeight
             boundsBehavior: Flickable.StopAtBounds
-            QQC2.ScrollBar.vertical: QQC2.ScrollBar { policy: QQC2.ScrollBar.AsNeeded }
 
             ColumnLayout {
                 id: col
