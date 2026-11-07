@@ -10,7 +10,7 @@ Current version: **2.4**
 
 - **Sliders** for volume, microphone and brightness: drag or click the track, scroll the mouse wheel
   to nudge, click the icon to mute.
-- **Tiles** (round or wide) for Internet, Bluetooth, Do Not Disturb, dark mode, night light, airplane
+- **Tiles** (4 styles per tile: Round, Wide, Round 17, Wide 17, Wide 17 Soft — the last two follow the Android 17 look) for Internet, Bluetooth, Do Not Disturb, dark mode, night light, airplane
   mode, caffeine, screenshot, screen recording, power mode, KDE Connect and more. Every tile can be
   reordered, added, removed and switched between round and wide.
 - **Sound page**: pick the output and input device and use a per-application volume mixer.
@@ -103,7 +103,7 @@ Right-click the widget → *Configure*. Pages:
 | Page | What it controls |
 | --- | --- |
 | General | Panel width, corner radius, tile size, labels, behaviour after an action, compact (panel) icon options |
-| Layout | Order, add and remove sections, sliders, tiles, bottom bar and header icons; round vs. wide tiles |
+| Layout | Order, add and remove sections, sliders, tiles, bottom bar and header icons; 4 tile styles (Round / Wide / Round 17 / Wide 17) |
 | Colours | Icon/text colours (normal and active), active tile and slider colour, inactive tile, slider track, background and opacity; 3 presets |
 | KDE Connect | Which blocks the phone page shows and in what order; volume step |
 | Clock & header | Clock and date format, battery percentage, low-battery threshold |
@@ -156,3 +156,5 @@ Backends are plain QML items that run shell / D-Bus commands through `ShellRunne
 ## License
 
 GPL-3.0-or-later (see `metadata.json`).
+- Sliders can use the classic look or the Android 17 look (filled pill, gap, handle): one style for all sliders, or a different one per slider (Settings -> Layout).
+- **Clock & header** page also styles the clock and date (font, weight, italic, letter spacing, colour and opacity for the big clock; font, size, weight, capitals, colour, opacity and gap for the date. with a live preview pinned at the bottom).
