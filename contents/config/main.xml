@@ -79,6 +79,26 @@
       <label>Tiles drawn wide (2 columns); all others are round</label>
       <default>internet,bluetooth,powermode</default>
     </entry>
+    <entry name="round17Tiles" type="StringList">
+      <label>Tiles drawn round, Android 17 style (icon chip inside a soft square)</label>
+      <default></default>
+    </entry>
+    <entry name="wide17Tiles" type="StringList">
+      <label>Tiles drawn wide, Android 17 style (icon chip + text)</label>
+      <default></default>
+    </entry>
+    <entry name="wide17sTiles" type="StringList">
+      <label>Tiles drawn wide, Android 17 soft style (small subtle icon circle)</label>
+      <default></default>
+    </entry>
+    <entry name="sliderStyle" type="Int">
+      <label>Slider style for all sliders (0 = classic, 1 = Android 17)</label>
+      <default>0</default>
+    </entry>
+    <entry name="sliderStyles" type="StringList">
+      <label>Per-slider style overrides, entries like brightness:17 or volume:classic</label>
+      <default></default>
+    </entry>
     <entry name="controlsSliders" type="StringList">
       <label>Sliders on the All sliders page</label>
       <default>brightness,volume,mic,phonevolume</default>
@@ -308,6 +328,76 @@
     <entry name="colorTrack" type="Color">
       <label>Slider track</label>
       <default>#2a2b33</default>
+    </entry>
+  </group>
+  <group name="ClockStyle">
+    <entry name="clockFont" type="String">
+      <label>Clock font family (empty = default)</label>
+      <default></default>
+    </entry>
+    <entry name="clockWeight" type="Int">
+      <label>Clock weight: 0 thin, 1 light, 2 regular, 3 medium, 4 bold, 5 black</label>
+      <default>2</default>
+    </entry>
+    <entry name="clockItalic" type="Bool">
+      <label>Clock italic</label>
+      <default>false</default>
+    </entry>
+    <entry name="clockSpacing" type="Int">
+      <label>Clock letter spacing (px)</label>
+      <default>0</default>
+    </entry>
+    <entry name="clockColorMode" type="Int">
+      <label>Clock colour: 0 theme text, 1 accent, 2 custom</label>
+      <default>0</default>
+    </entry>
+    <entry name="clockColor" type="Color">
+      <label>Custom clock colour</label>
+      <default>#ffffff</default>
+    </entry>
+    <entry name="clockOpacity" type="Int">
+      <label>Clock opacity (%)</label>
+      <default>100</default>
+    </entry>
+    <entry name="dateFont" type="String">
+      <label>Date font family (empty = default)</label>
+      <default></default>
+    </entry>
+    <entry name="dateSize" type="Int">
+      <label>Date size (px)</label>
+      <default>15</default>
+    </entry>
+    <entry name="dateWeight" type="Int">
+      <label>Date weight: 0 thin, 1 light, 2 regular, 3 medium, 4 bold, 5 black</label>
+      <default>3</default>
+    </entry>
+    <entry name="dateItalic" type="Bool">
+      <label>Date italic</label>
+      <default>false</default>
+    </entry>
+    <entry name="dateSpacing" type="Int">
+      <label>Date letter spacing (px)</label>
+      <default>0</default>
+    </entry>
+    <entry name="dateUppercase" type="Bool">
+      <label>Date in capital letters</label>
+      <default>false</default>
+    </entry>
+    <entry name="dateColorMode" type="Int">
+      <label>Date colour: 0 theme text, 1 accent, 2 custom</label>
+      <default>0</default>
+    </entry>
+    <entry name="dateColor" type="Color">
+      <label>Custom date colour</label>
+      <default>#ffffff</default>
+    </entry>
+    <entry name="dateOpacity" type="Int">
+      <label>Date opacity (%)</label>
+      <default>70</default>
+    </entry>
+    <entry name="dateGap" type="Int">
+      <label>Gap between clock and date (px, can be negative)</label>
+      <default>-8</default>
     </entry>
   </group>
   <group name="State">
