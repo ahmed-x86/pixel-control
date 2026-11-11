@@ -8,12 +8,12 @@
             }
         ],
         "Category": "Utilities",
-        "Description": "Pixel-style control station: sound & mic, tiles you can reorder, media, Wi-Fi, Bluetooth, power",
+        "Description": "Pixel-style control station: sound & mic, tiles you can reorder, media, Wi-Fi, Bluetooth, power, notifications",
         "Icon": "view-grid",
         "Id": "org.ahmed.pixelcontrol",
         "License": "GPL-3.0-or-later",
         "Name": "Pixel Control",
-        "Version": "2.0.0"
+        "Version": "2.5.0"
     },
     "X-Plasma-API-Minimum-Version": "6.0",
     "X-Plasma-MainScript": "ui/main.qml"

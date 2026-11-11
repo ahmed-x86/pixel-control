@@ -360,6 +360,7 @@ PlasmoidItem {
                                     sourceComponent: {
                                         switch (modelData) {
                                         case "header":  return headerC;
+                                        case "notifications": return notificationsC;
                                         case "sliders": return slidersC;
                                         case "tiles":   return tilesC;
                                         case "media":   return mediaC;
@@ -609,6 +610,23 @@ PlasmoidItem {
                     hideUnavailable: root.cfg.hideUnavailableTiles
                     showLabels: root.cfg.showTileLabels
                     tileSize: root.cfg.tileSize
+                }
+            }
+
+            // Isolated in a Loader: if the notification module is missing, only this section is absent.
+            Component {
+                id: notificationsC
+                Item {
+                    id: nw
+                    readonly property bool shouldShow: nLoader.item ? nLoader.item.shouldShow : false
+                    implicitHeight: nLoader.item ? nLoader.item.implicitHeight : 0
+                    Loader {
+                        id: nLoader
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        source: "components/NotificationsCard.qml"
+                        onLoaded: item.width = Qt.binding(() => nLoader.width)
+                    }
                 }
             }
 

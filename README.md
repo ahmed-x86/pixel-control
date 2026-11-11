@@ -1,18 +1,26 @@
 # Pixel Control
 
 A Pixel-style quick-settings panel for **KDE Plasma 6**, built as a Plasma widget (plasmoid).
-It puts sound, microphone, brightness, Wi-Fi, Bluetooth, media, power and your **phone (KDE Connect)**
+It puts sound, microphone, brightness, Wi-Fi, Bluetooth, media, power, notifications and your **phone (KDE Connect)**
 in one customisable control center.
 
-Current version: **2.4**
+Current version: **2.5**
 
 ## Features
 
 - **Sliders** for volume, microphone and brightness: drag or click the track, scroll the mouse wheel
-  to nudge, click the icon to mute.
-- **Tiles** (4 styles per tile: Round, Wide, Round 17, Wide 17, Wide 17 Soft — the last two follow the Android 17 look) for Internet, Bluetooth, Do Not Disturb, dark mode, night light, airplane
+  to nudge, click the icon to mute. Supports classic and Android 17 slider styles.
+- **Tiles** (4 styles per tile: Round, Wide, Round 17, Wide 17, Wide 17 Soft — the last three follow the Android 17 look) for Internet, Bluetooth, Do Not Disturb, dark mode, night light, airplane
   mode, caffeine, screenshot, screen recording, power mode, KDE Connect and more. Every tile can be
   reordered, added, removed and switched between round and wide.
+- **Notifications system** (end-4 / Material You inspired):
+  - Standalone full-width notification cards matching the styling of the media player card.
+  - Physics-based horizontal swipe-to-dismiss with velocity/flick detection and comfortable ~48px threshold.
+  - High-visibility red close (`×`) button and middle-click to dismiss instantly.
+  - Interactive notification actions support.
+  - Dedicated **Notifications** settings page in the configuration sidebar.
+  - Configurable empty state: Card with background, clean without background, or completely hidden.
+  - Interactive "+ X more" pill button with pointing-hand cursor and smooth expand/collapse.
 - **Sound page**: pick the output and input device and use a per-application volume mixer.
 - **Bluetooth page**: paired devices with their battery level, click to connect or disconnect.
 - **Wi-Fi page**, **Power page** (lock, sleep, hibernate, log out, restart, shut down).
@@ -21,6 +29,7 @@ Current version: **2.4**
 - **Microphone indicator**: an orange icon in the header (and a dot on the widget icon) while any
   application is using the microphone.
 - **Colours**: fully customisable colours and background opacity, with 3 ready-made presets and a live preview.
+- **Clock & header customization**: font, weight, italic, letter spacing, colour and opacity for the clock, plus date formatting and low battery alert.
 - **KDE Connect page**: phone battery and network, phone media volume, media control, ring, ping,
   send file / clipboard, browse files, messages.
 
@@ -106,9 +115,10 @@ Right-click the widget → *Configure*. Pages:
 | Layout | Order, add and remove sections, sliders, tiles, bottom bar and header icons; 4 tile styles (Round / Wide / Round 17 / Wide 17) |
 | Colours | Icon/text colours (normal and active), active tile and slider colour, inactive tile, slider track, background and opacity; 3 presets |
 | KDE Connect | Which blocks the phone page shows and in what order; volume step |
-| Clock & header | Clock and date format, battery percentage, low-battery threshold |
+| Clock & header | Clock and date format, typography (font, weight, italic, spacing, colour), battery percentage, low-battery threshold |
 | Sound & brightness | Volume step, maximum volume, polling intervals, minimum brightness, brightness step, night light temperature, dark/light colour schemes |
 | Media player | When the player card shows, skip mode, seek step, time display, art opacity |
+| Notifications | Maximum shown (0 = show all), message text visibility, empty state style (Card with background, Without background, Hidden completely) |
 | Tile options | Per-tile options |
 | Buttons & power | Screenshot and recording mode, settings command, power action, confirmation for session actions |
 
@@ -121,8 +131,8 @@ kde_menu/
 │   ├── config/            main.xml (settings schema), config.qml (settings pages)
 │   └── ui/
 │       ├── main.qml       the widget and the popup
-│       ├── config*.qml    settings pages
-│       ├── components/    sliders, tiles, panels and the backends (Audio, KdeConnect, Power ...)
+│       ├── config*.qml    settings pages (including configNotifications.qml)
+│       ├── components/    sliders, tiles, panels and the backends (NotificationsCard, Audio, KdeConnect, Power ...)
 │       ├── js/            audio.js, kdeconnect.js (pure helper functions)
 │       └── icons/         SVG icons (monochrome, tinted by the theme/colour settings)
 ```
@@ -131,6 +141,16 @@ Backends are plain QML items that run shell / D-Bus commands through `ShellRunne
 `executable` data engine); no compiled plugin is needed.
 
 ## Changelog
+
+### 2.5
+- **Redesigned Notification System** inspired by `end-4/dots-hyprland` (Material You / M3 Expressive).
+- Standalone full-width notification cards positioned below the control center and media player.
+- Physics-based flat horizontal swipe-to-dismiss with real-time flick velocity detection and low threshold (~48px).
+- Distinct high-visibility red close (`×`) button and middle-click instant dismiss.
+- Dedicated **Notifications** settings page in the configuration sidebar.
+- Configurable empty state style: Card with background, clean without background, or completely hidden.
+- Interactive "+ X more notifications" pill button with pointing-hand cursor and smooth expand/collapse.
+- Fixed hover state issues: zero accidental dragging on hover.
 
 ### 2.4
 - Slider icons (brightness, volume, microphone): removed the extra white icon that was drawn on top of the coloured one.
@@ -156,5 +176,3 @@ Backends are plain QML items that run shell / D-Bus commands through `ShellRunne
 ## License
 
 GPL-3.0-or-later (see `metadata.json`).
-- Sliders can use the classic look or the Android 17 look (filled pill, gap, handle): one style for all sliders, or a different one per slider (Settings -> Layout).
-- **Clock & header** page also styles the clock and date (font, weight, italic, letter spacing, colour and opacity for the big clock; font, size, weight, capitals, colour, opacity and gap for the date. with a live preview pinned at the bottom).

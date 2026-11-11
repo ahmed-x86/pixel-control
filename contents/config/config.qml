@@ -38,6 +38,11 @@ ConfigModel {
         source: "configAppearance.qml"
     }
     ConfigCategory {
+        name: i18n("Notifications")
+        icon: "preferences-desktop-notification"
+        source: "configNotifications.qml"
+    }
+    ConfigCategory {
         name: i18n("Tile options")
         icon: "preferences-desktop-theme"
         source: "configTiles.qml"

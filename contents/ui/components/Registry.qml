@@ -55,7 +55,8 @@ QtObject {
         { id: "header",  label: i18n("Clock & status"), icon: "info" },
         { id: "sliders", label: i18n("Sliders"),        icon: "tune" },
         { id: "tiles",   label: i18n("Tiles"),          icon: "apps" },
-        { id: "media",   label: i18n("Media player"),   icon: "media-playback-start" }
+        { id: "media",   label: i18n("Media player"),   icon: "media-playback-start" },
+        { id: "notifications", label: i18n("Notifications"), icon: "dnd" }
     ]
 
     readonly property var headerIcons: [
