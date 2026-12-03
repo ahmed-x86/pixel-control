@@ -77,6 +77,16 @@
       <label>Show the message text of each notification</label>
       <default>true</default>
     </entry>
+    <entry name="notificationsCompact" type="Bool">
+      <label>Compact notifications: show only the title, expand details with a chevron</label>
+      <default>false</default>
+    </entry>
+    <entry name="notificationsDismissAnim" type="Int">
+      <label>Dismiss animation for the x button and Clear all: 0 slide right, 1 slide left, 2 instant</label>
+      <default>0</default>
+      <min>0</min>
+      <max>2</max>
+    </entry>
     <entry name="notificationsEmptyMode" type="Int">
       <label>Empty state style: 0 card, 1 without background, 2 hidden</label>
       <default>0</default>

@@ -9,7 +9,10 @@ import org.kde.notificationmanager as NotificationManager
 // Features:
 //  * Standalone full-width cards matching MediaPlayerCard (no awkward outer container)
 //  * Flat horizontal swipe-to-dismiss (no tilt/rotation) with velocity flick detection
-//  * High-visibility RED close (×) button
+//  * Refined, neutral close (×) button that turns red on hover
+//  * Configurable dismiss animation for the × button and "Clear all": slide right / slide left / instant
+//    ("Clear all" slides every card out with a short staggered cascade)
+//  * Optional compact mode: title only + small chevron that expands/collapses the details
 //  * Configurable empty state: with card background, without background, or completely hidden
 //  * Low distance threshold (~48px or quick flick) for effortless dismiss
 //  * Interactive "+ X more" pill button with pointing-hand cursor, hover effects & expand/collapse
@@ -24,6 +27,12 @@ Item {
     readonly property int configuredMax: cfg.notificationsMax > 0 ? cfg.notificationsMax : 9999
     readonly property int currentLimit: showAllExpanded ? 9999 : configuredMax
     readonly property bool showBody: cfg.notificationsShowBody !== false
+    readonly property bool compactMode: cfg.notificationsCompact === true
+    // 0 = slide right, 1 = slide left, 2 = instant (no animation)
+    readonly property int dismissMode: cfg.notificationsDismissAnim !== undefined ? cfg.notificationsDismissAnim : 0
+
+    // Emitted by "Clear all" so every visible card can animate out
+    signal clearAllRequested()
     readonly property int emptyMode: cfg.notificationsEmptyMode !== undefined ? cfg.notificationsEmptyMode : 0
     readonly property int total: notifs.count
 
@@ -59,10 +68,28 @@ Item {
         }
     }
 
-    function clearAll() {
+    // Removes everything immediately (also used as a final sweep after the animation)
+    function clearAllNow() {
         notifs.clear(NotificationManager.Notifications.ClearExpired);
         for (let i = notifs.count - 1; i >= 0; --i)
             notifs.close(notifs.index(i, 0));
+    }
+
+    function clearAll() {
+        if (dismissMode === 2 || notifs.count === 0) {
+            clearAllNow();
+            return;
+        }
+        clearAllRequested();
+        // Safety net: remove anything that did not animate (e.g. cards beyond the display limit)
+        sweepTimer.restart();
+    }
+
+    Timer {
+        id: sweepTimer
+        interval: 950
+        repeat: false
+        onTriggered: root.clearAllNow()
     }
 
     function ago(date) {
@@ -212,6 +239,22 @@ Item {
                     Layout.fillWidth: true
 
                     property bool isDismissing: false
+
+                    // --- Compact mode state ---
+                    property bool expanded: false
+                    readonly property string bodyPlain: (rowWrapper.model.body || "").replace(/<[^>]*>/g, "")
+                    readonly property var actionsList: {
+                        try {
+                            return rowWrapper.model && rowWrapper.model.actions ? rowWrapper.model.actions : [];
+                        } catch (e) {
+                            return [];
+                        }
+                    }
+                    readonly property bool hasBody: root.showBody && bodyPlain.length > 0
+                    readonly property bool hasActions: actionsList.length > 0
+                    readonly property bool hasDetails: hasBody || hasActions
+                    // Details (body + actions) are visible unless compact mode is on and the card is collapsed
+                    readonly property bool showDetails: !root.compactMode || expanded
                     implicitHeight: isDismissing ? 0 : cardContainer.implicitHeight
                     height: implicitHeight
                     clip: true
@@ -256,8 +299,14 @@ Item {
                                 snapAnim.start();
                             }
 
+                            // Used by the × button, middle-click and "Clear all"
                             function dismissDirectly() {
-                                flyOut(true);
+                                if (rowWrapper.isDismissing) return;
+                                if (root.dismissMode === 2) {
+                                    root.dismiss(rowWrapper.index);
+                                    return;
+                                }
+                                flyOut(root.dismissMode === 0);
                             }
 
                             // Gesture & Drag handler (Flat horizontal swipe)
@@ -407,29 +456,32 @@ Item {
                                         opacity: 0.5
                                     }
 
-                                    // High-Visibility RED Close (×) Button (z: 3)
+                                    // Refined close (×) button: neutral at rest, red on hover
                                     Rectangle {
+                                        id: closeBtn
                                         z: 3
-                                        Layout.preferredWidth: 26
-                                        Layout.preferredHeight: 26
+                                        Layout.preferredWidth: 24
+                                        Layout.preferredHeight: 24
                                         Layout.alignment: Qt.AlignVCenter
-                                        radius: 13
+                                        radius: width / 2
+                                        readonly property color neg: Kirigami.Theme.negativeTextColor
+                                        readonly property color fg: Kirigami.Theme.textColor
                                         color: closeArea.pressed
-                                            ? Qt.rgba(Kirigami.Theme.negativeTextColor.r, Kirigami.Theme.negativeTextColor.g, Kirigami.Theme.negativeTextColor.b, 0.28)
+                                            ? Qt.rgba(neg.r, neg.g, neg.b, 0.26)
                                             : (closeArea.containsMouse
-                                                ? Qt.rgba(Kirigami.Theme.negativeTextColor.r, Kirigami.Theme.negativeTextColor.g, Kirigami.Theme.negativeTextColor.b, 0.18)
-                                                : Qt.rgba(Kirigami.Theme.negativeTextColor.r, Kirigami.Theme.negativeTextColor.g, Kirigami.Theme.negativeTextColor.b, 0.10))
-                                        border.width: 1
-                                        border.color: Qt.rgba(Kirigami.Theme.negativeTextColor.r, Kirigami.Theme.negativeTextColor.g, Kirigami.Theme.negativeTextColor.b, 0.22)
-                                        Behavior on color { ColorAnimation { duration: 100 } }
+                                                ? Qt.rgba(neg.r, neg.g, neg.b, 0.16)
+                                                : Qt.rgba(fg.r, fg.g, fg.b, 0.07))
+                                        scale: closeArea.pressed ? 0.9 : 1.0
+                                        Behavior on color { ColorAnimation { duration: 140 } }
+                                        Behavior on scale { NumberAnimation { duration: 90; easing.type: Easing.OutCubic } }
 
-                                        Kirigami.Icon {
+                                        PixelIcon {
                                             anchors.centerIn: parent
-                                            source: "window-close-symbolic"
-                                            implicitWidth: 14
-                                            implicitHeight: 14
-                                            color: Kirigami.Theme.negativeTextColor
-                                            opacity: 1.0
+                                            source: Qt.resolvedUrl("../icons/close.svg")
+                                            size: 14
+                                            color: closeArea.containsMouse ? closeBtn.neg : closeBtn.fg
+                                            opacity: closeArea.containsMouse ? 1.0 : 0.6
+                                            Behavior on opacity { NumberAnimation { duration: 140 } }
                                         }
 
                                         MouseArea {
@@ -439,23 +491,74 @@ Item {
                                             cursorShape: Qt.PointingHandCursor
                                             onClicked: cardRect.dismissDirectly()
                                         }
+
+                                        QQC2.ToolTip.visible: closeArea.containsMouse
+                                        QQC2.ToolTip.delay: 700
+                                        QQC2.ToolTip.text: i18n("Dismiss")
                                     }
                                 }
 
-                                // Title / Summary
-                                PixelLabel {
+                                // Title / Summary (+ expand chevron in compact mode)
+                                RowLayout {
                                     Layout.fillWidth: true
-                                    text: rowWrapper.model.summary || ""
-                                    font.pixelSize: 14
-                                    font.bold: true
-                                    elide: Text.ElideRight
+                                    spacing: 6
+
+                                    PixelLabel {
+                                        Layout.fillWidth: true
+                                        text: rowWrapper.model.summary || ""
+                                        font.pixelSize: 14
+                                        font.bold: true
+                                        elide: Text.ElideRight
+                                    }
+
+                                    // Small chevron: down = show details, up = hide them
+                                    Rectangle {
+                                        id: expandBtn
+                                        z: 3
+                                        visible: root.compactMode && rowWrapper.hasDetails
+                                        Layout.preferredWidth: 24
+                                        Layout.preferredHeight: 24
+                                        Layout.alignment: Qt.AlignVCenter
+                                        radius: width / 2
+                                        readonly property color fg: Kirigami.Theme.textColor
+                                        color: expandArea.pressed
+                                            ? Qt.rgba(fg.r, fg.g, fg.b, 0.20)
+                                            : (expandArea.containsMouse
+                                                ? Qt.rgba(fg.r, fg.g, fg.b, 0.13)
+                                                : Qt.rgba(fg.r, fg.g, fg.b, 0.07))
+                                        scale: expandArea.pressed ? 0.9 : 1.0
+                                        Behavior on color { ColorAnimation { duration: 140 } }
+                                        Behavior on scale { NumberAnimation { duration: 90; easing.type: Easing.OutCubic } }
+
+                                        PixelIcon {
+                                            anchors.centerIn: parent
+                                            source: Qt.resolvedUrl("../icons/chevron-down.svg")
+                                            size: 18
+                                            color: expandBtn.fg
+                                            opacity: expandArea.containsMouse ? 1.0 : 0.7
+                                            rotation: rowWrapper.expanded ? 180 : 0
+                                            Behavior on rotation { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                                        }
+
+                                        MouseArea {
+                                            id: expandArea
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: rowWrapper.expanded = !rowWrapper.expanded
+                                        }
+
+                                        QQC2.ToolTip.visible: expandArea.containsMouse
+                                        QQC2.ToolTip.delay: 700
+                                        QQC2.ToolTip.text: rowWrapper.expanded ? i18n("Show less") : i18n("Show details")
+                                    }
                                 }
 
                                 // Body Text
                                 PixelLabel {
-                                    visible: root.showBody && text.length > 0
+                                    visible: rowWrapper.hasBody && rowWrapper.showDetails
                                     Layout.fillWidth: true
-                                    text: (rowWrapper.model.body || "").replace(/<[^>]*>/g, "")
+                                    text: rowWrapper.bodyPlain
                                     font.pixelSize: 12
                                     opacity: 0.78
                                     elide: Text.ElideRight
@@ -470,18 +573,10 @@ Item {
                                     Layout.fillWidth: true
                                     Layout.topMargin: 4
                                     spacing: 6
-                                    visible: actionsList.length > 0
-
-                                    readonly property var actionsList: {
-                                        try {
-                                            return rowWrapper.model && rowWrapper.model.actions ? rowWrapper.model.actions : [];
-                                        } catch (e) {
-                                            return [];
-                                        }
-                                    }
+                                    visible: rowWrapper.hasActions && rowWrapper.showDetails
 
                                     Repeater {
-                                        model: actionsRow.actionsList
+                                        model: rowWrapper.actionsList
                                         delegate: Rectangle {
                                             id: actionBtn
                                             required property var modelData
@@ -565,6 +660,22 @@ Item {
                                 rowWrapper.isDismissing = true;
                                 dismissTimer.start();
                             }
+                        }
+
+                        // "Clear all": slide this card out, staggered by its position
+                        Connections {
+                            target: root
+                            function onClearAllRequested() {
+                                if (!rowWrapper.inRange || rowWrapper.isDismissing) return;
+                                staggerTimer.interval = Math.min(rowWrapper.index * 45, 360);
+                                staggerTimer.restart();
+                            }
+                        }
+
+                        Timer {
+                            id: staggerTimer
+                            repeat: false
+                            onTriggered: cardRect.dismissDirectly()
                         }
 
                         Timer {

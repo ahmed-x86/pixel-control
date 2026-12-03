@@ -16,7 +16,7 @@ Current version: **2.5**
 - **Notifications system** (end-4 / Material You inspired):
   - Standalone full-width notification cards matching the styling of the media player card.
   - Physics-based horizontal swipe-to-dismiss with velocity/flick detection and comfortable ~48px threshold.
-  - High-visibility red close (`×`) button and middle-click to dismiss instantly.
+  - Refined close (`×`) button (neutral, turns red on hover); optional compact mode with an expand/collapse arrow; configurable dismiss animation (slide right/left/instant) for × and Clear all and middle-click to dismiss instantly.
   - Interactive notification actions support.
   - Dedicated **Notifications** settings page in the configuration sidebar.
   - Configurable empty state: Card with background, clean without background, or completely hidden.
@@ -146,7 +146,7 @@ Backends are plain QML items that run shell / D-Bus commands through `ShellRunne
 - **Redesigned Notification System** inspired by `end-4/dots-hyprland` (Material You / M3 Expressive).
 - Standalone full-width notification cards positioned below the control center and media player.
 - Physics-based flat horizontal swipe-to-dismiss with real-time flick velocity detection and low threshold (~48px).
-- Distinct high-visibility red close (`×`) button and middle-click instant dismiss.
+- Refined close (`×`) button (neutral, turns red on hover) and optional compact notifications mode and middle-click instant dismiss.
 - Dedicated **Notifications** settings page in the configuration sidebar.
 - Configurable empty state style: Card with background, clean without background, or completely hidden.
 - Interactive "+ X more notifications" pill button with pointing-hand cursor and smooth expand/collapse.
